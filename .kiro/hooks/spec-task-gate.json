@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Spec task gate: verify after each task",
+      "trigger": "PostTaskExec",
+      "description": "Runs typecheck + unit + property tests after every spec task (later also the demo latency replay). Output goes back to the agent.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/verify.mjs",
+        "timeout": 300
+      }
+    }
+  ]
+}

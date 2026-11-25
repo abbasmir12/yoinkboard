@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Privacy guard: block access to real Crossboard user data",
+      "trigger": "PreToolUse",
+      "description": "Blocks agent tool calls whose path/command targets the real Crossboard data dir (.crossboard/, AppData/Roaming/Crossboard, etc.), so paired keys and clipboard items never enter the agent's context.",
+      "matcher": "^(read_file|read_code|grep_search|file_search|list_directory|execute_pwsh|execute_bash|fs_write|fs_append|str_replace|delete_file|smart_relocate|mcp_.+)$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/guard-user-data.mjs",
+        "timeout": 10
+      }
+    }
+  ]
+}
