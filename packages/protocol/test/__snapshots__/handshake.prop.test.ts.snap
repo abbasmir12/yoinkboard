@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`handshake > fixed vector: deterministic keys give a stable transcript (guards accidental wire changes) 1`] = `
+{
+  "h": "327f2b652b868b265d0c2c964245e5f0448e4d8370655643beef4a71b07d3571",
+  "hs1": "015dfedd3b6bd47f6fa28ee15d969d5bb0ea53774d488bdaf9df1c6e0124b3ef22",
+  "hs2": "02ac01b2209e86354fb853237b5de0f4fab13c7fcbf433a61c019369617fecf10b971001e593132434983795ad40e41ef255674301776013133287efd81dcd105d52c553e5e33bf802bb9e",
+  "hs3": "03b67b18d844e1aaaf578367b4e53d52d890d24a388444a37482ee494dfbd7fc6c002f0f4d0532b2d436fe24b4525f56851a1bea4b50d266f6f166804f5866cee07934cdf3edbd2b5f4fd19075cec2659e835952af5f1fdf",
+}
+`;
