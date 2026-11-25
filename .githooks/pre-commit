@@ -1,0 +1,7 @@
+#!/bin/sh
+# Kiro file hooks only fire on agent edits. This covers human commits too.
+# Enable once per clone:  git config core.hooksPath .githooks
+node scripts/verify.mjs || {
+  echo "pre-commit: verify failed (typecheck/tests). Commit aborted." >&2
+  exit 1
+}

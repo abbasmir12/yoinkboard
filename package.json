@@ -1,0 +1,26 @@
+{
+  "name": "crossboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A clipboard that moves between Android phones and your laptop instantly, end-to-end encrypted, and understands what you copied.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -b packages/protocol packages/hub",
+    "test": "vitest run",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

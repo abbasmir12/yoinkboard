@@ -1,0 +1,12 @@
+# IMPORTANT: never ignore .kiro/ — hackathon rules require it to be committed.
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.env
+.env.*
+!.env.example
+# local Crossboard data (paired keys, item store) must never be committed
+.crossboard/
+bench/*.local.jsonl
+.DS_Store
