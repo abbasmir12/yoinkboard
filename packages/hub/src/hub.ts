@@ -40,7 +40,8 @@ export type HubEvent =
     }
   | { readonly type: 'item.rejected'; readonly deviceId: string; readonly itemId: string; readonly reason: ErrorCode }
   | { readonly type: 'unpaired'; readonly deviceId: string }
-  | { readonly type: 'closed'; readonly deviceId: string | null; readonly code: ErrorCode; readonly reason: string };
+  /** `disconnected` = the socket closed normally (not a protocol error). */
+  | { readonly type: 'closed'; readonly deviceId: string | null; readonly code: ErrorCode | 'disconnected'; readonly reason: string };
 
 export interface HubOptions {
   readonly identity: KeyPair;
@@ -162,7 +163,9 @@ export class HubPeer {
   /** The socket closed underneath us. */
   disconnected(): PeerOutput<HubEvent> {
     if (this._state === 'closed') return { send: [], events: [] };
-    return this.close('timeout', 'socket closed');
+    const deviceId = this._deviceId;
+    this.finish();
+    return { send: [], events: [{ type: 'closed', deviceId, code: 'disconnected', reason: 'socket closed' }] };
   }
 
   receive(frame: Uint8Array): PeerOutput<HubEvent> {

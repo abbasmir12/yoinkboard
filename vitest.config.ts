@@ -8,6 +8,7 @@ export default defineConfig({
     // Tests run against source, not dist, so no build step is needed before `vitest`.
     alias: {
       '@crossboard/protocol': src('protocol'),
+      '@crossboard/hub-node': src('hub-node'),
       '@crossboard/hub': src('hub'),
     },
   },

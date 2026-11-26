@@ -1,0 +1,16 @@
+{
+  "name": "@crossboard/hub-cli",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "crossboard-hub": "./dist/cli.js"
+  },
+  "dependencies": {
+    "@crossboard/hub": "^0.1.0",
+    "@crossboard/hub-node": "^0.1.0",
+    "@crossboard/protocol": "^0.1.0",
+    "qrcode": "^1.5.4"
+  }
+}

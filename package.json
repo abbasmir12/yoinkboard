@@ -10,12 +10,17 @@
     "tools/*"
   ],
   "scripts": {
-    "typecheck": "tsc -b packages/protocol packages/hub",
+    "typecheck": "tsc -b packages/protocol packages/hub packages/hub-node tools/fake-phone tools/hub-cli",
+    "hub": "node tools/hub-cli/dist/cli.js",
+    "fake-phone": "node tools/fake-phone/dist/cli.js",
+    "bench:net": "node scripts/bench-net.mjs",
     "test": "vitest run",
     "verify": "node scripts/verify.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/ws": "^8.18.2",
     "fast-check": "^4.0.0",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"

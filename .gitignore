@@ -9,4 +9,8 @@ coverage/
 # local Crossboard data (paired keys, item store) must never be committed
 .crossboard/
 bench/*.local.jsonl
+# dev-only hub state and synthetic fake-phone keys
+.dev-hub*/
+.dev-hub*.txt
+.fake-phones/
 .DS_Store

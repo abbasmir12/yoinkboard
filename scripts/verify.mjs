@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Single quality gate used by humans, CI and the PostTaskExec hook.
-// Runs typecheck + tests and prints a compact summary (no content, only counts).
+// Single quality gate used by humans, CI, .githooks/pre-commit and the PostTaskExec hook.
+// Typecheck (also builds dist/ for the CLIs), then unit + property + network + rogue regression tests.
 import { spawnSync } from 'node:child_process';
 
 const steps = [
-  ['typecheck', 'npx', ['tsc', '-b', 'packages/protocol', 'packages/hub']],
+  ['typecheck', 'npx', ['tsc', '-b', 'packages/protocol', 'packages/hub', 'packages/hub-node', 'tools/fake-phone', 'tools/hub-cli']],
   ['tests', 'npx', ['vitest', 'run', '--reporter=dot']],
 ];
 
