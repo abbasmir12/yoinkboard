@@ -72,3 +72,49 @@ Dated entries: what changed, why, surprises, failures, Kiro feature involved, me
 A hook `matcher` containing `|` is treated as a regex against tool IDs only, so `read|shell|write|@mcp` would never have matched `execute_pwsh` or MCP tools (docs, "Pre Tool Use" section). I replaced it with an anchored list of real tool IDs.
 
 **Kiro features involved:** Spec (requirements → design → tasks), steering (4 inclusion modes plus a `#[[file:]]` reference), hooks via `createHook`, property-based testing.
+
+---
+
+## 2026-11-26: Network layer, fake phones, headless hub, rogue-device agents
+
+**What changed**
+- **`@crossboard/hub-node`**
+  - `HubServer` wraps the IO-free `Hub` in a `ws` WebSocket server. It uses `maxPayload` = `maxFrameBytes`, turns off per-message deflate, runs a handshake timeout sweep, and maps WebSocket close codes 4000+ one-to-one to protocol error codes.
+  - `HubStore` saves the identity key and registry with atomic writes. A corrupt registry is moved aside rather than silently reset.
+  - `lanIPv4Addresses()` lists private addresses and ranks virtual adapters (WSL, Hyper-V, VirtualBox, Docker) last, so the QR code doesn't advertise an address the phone can't reach.
+- **`tools/hub-cli` (`npm run hub`)**: a headless hub that prints the QR in the terminal and logs events as metadata-only JSON lines. Commands: `p` new QR, `l` list devices, `uN` unpair device N.
+- **`tools/fake-phone` (`npm run fake-phone`)**: the CLI commands are `pair`, `send-text`, `send-file`, `ping`, `unpair`, `info`, `run <scenario.json>` and `arena <scenario.json>`. Scenarios are zod-validated JSON, so agents can attack the hub without writing code.
+- **Arena**:
+  - Each run starts a throwaway hub and a victim phone holding one private item, then runs the attacker scenario.
+  - It checks 8 invariants: no crash; victim still paired, still number 1, slot intact, still connected and still served; at most one new pairing; numbers unique.
+- **Custom agent `.kiro/agents/rogue-device.md`**:
+  - Shell is allowed only for `node tools/fake-phone/dist/cli.js arena *`. Writes are denied outside `evals/rogue/**`. Web, git and npm are denied, and so is reading real user data or `.env`.
+- **Regression**: `tools/fake-phone/test/rogue-regression.test.ts` replays every `evals/rogue/*.json` through the arena inside `verify`.
+- **Hook `protocol-change-checklist`** (PostFileSave on wire-contract files): checks the version bump, PBT arbitrary, both-sides handling and a rogue scenario.
+- **CI** (`.github/workflows/ci.yml`): Linux, Windows and macOS with `FC_RUNS=2000`, plus the loopback benchmark uploaded as an artifact.
+
+**Kiro evidence**
+- **`guard-user-data` fired.** At the start of this session I asked for `read_file .crossboard/registry.json`. The PreToolUse hook blocked it with "Blocked by Crossboard privacy guard…" and the tool did not run. This is the first firing proof.
+- **Custom agent as subagent works in the IDE.** `rogue-device` was dispatched three times, the last two in parallel (goals: pairing, transfer, session). It wrote 26 scenarios and 3 findings reports, and touched no files outside `evals/rogue/` (checked with `git status`).
+- **Results.** 0 confirmed vulnerabilities in pairing (7 scenarios), transfer (10) and session (9).
+- **Coverage gaps the agents found.** Both were reported honestly in their findings, and both are now fixed:
+  1. Pairing agent: the arena exposed no bare token, so `connect-as` in `pair` mode could only send zeros. **Fix:** added `{{PAIR_TOKEN}}` / `{{STALE_TOKEN}}`.
+  2. Session agent: every arena step completed a valid handshake first, so malformed HS1/HS3 frames and low-order ephemeral keys were unreachable. **Fix:** added a `raw-connect` step (socket without handshake) and wrote `regression-preauth.json`. The all-zero point and a known low-order X25519 point (`e0eb7a7c…`) are both rejected with `invalid phone ephemeral key`; truncated HS1, HS3-first and transport-first frames are rejected with `malformed HS1`.
+
+**Measured**
+- Loopback sync over a real WebSocket, Node 24 (`npm run bench:net` → `bench/latency.jsonl`):
+  - text: p50 **1.3 ms**, p95 3.6 ms (n=50);
+  - 2 MB image: p50 **133 ms**, p95 169 ms (n=10).
+
+  This is a floor, not a Wi-Fi number.
+- **LAN smoke test.** The hub CLI advertised `192.168.0.103`. Over that address the fake phone paired in 120 ms, sent text in 14 ms, sent the 800 KB `icon.png` in 161 ms and pinged in 6 ms.
+- **Tests: 92 passing** (11 files).
+  - Local: 18 s.
+  - `FC_RUNS=2000`: 130 s.
+
+**What failed, and the fixes**
+1. **Normal disconnects were logged as errors.** The hub logged every normal socket close as `code: "timeout"`, which would mislead debugging and the future latency/MCP tools. It now emits `closed` with `code: "disconnected"`.
+2. **Bench numbers vanished in vitest.** Console output of passing tests is swallowed, so the latency numbers never appeared. I moved them to a dedicated `scripts/bench-net.mjs` with p50/p95, as the latency steering requires.
+3. **`FakePhone.connect` leaked listeners.** It cleaned up its one-shot listener by function name, which never matched. It now removes itself directly.
+
+**Kiro features involved:** custom agent (tools + permissions + resources), subagents (sequential and parallel), PreToolUse hook firing, PostFileSave agent hook, CI as the place where human edits get the same gate.

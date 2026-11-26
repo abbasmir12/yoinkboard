@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      # 10x the local property-test runs; counterexamples print their seed.
+      FC_RUNS: '2000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/verify.mjs
+      - run: node scripts/bench-net.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latency-${{ matrix.os }}
+          path: bench/latency.jsonl

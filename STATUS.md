@@ -1,42 +1,44 @@
 # Crossboard: Status
 
-_Last updated: 2026-11-25 (evening)_
+_Last updated: 2026-11-26_
 
 ## Current phase
-**Phase 1: Protocol and pairing.** The core is done and tested. Next: desktop hub (Electron) and fake-phone CLI, then a real phone.
+**Phase 1 done. Phase 2 starts next:** desktop app (Electron) and the real phone.
 
 ## Time budget
 - Deadline: Fri 2026-12-04, 2:00 PM PT.
-- About 9 days left. The scope is the full plan (the user confirmed 9 days is enough). Voice stays in scope, scheduled after the core.
+- About 8 days left.
 
 ## Completed
-- [x] Planning, research, tracking docs
-- [x] Repo reorganised into a monorepo (backup of the old files in `%TEMP%\crossboard-backup-20261125`)
-- [x] Steering: 9 files using all 4 inclusion modes
-- [x] Spec `protocol-pairing`: all 11 tasks done
-- [x] `@crossboard/protocol` + `@crossboard/hub`: 54 tests, 13 properties, passing at 2000 runs
-- [x] Hooks: `guard-user-data` (self-tested), `spec-task-gate`, `propose-lesson`
-- [x] AI provider decision: OpenAI-compatible client, OpenRouter, `google/gemini-2.5-flash-lite` (ADR-010)
+- [x] Planning, research, tracking docs, monorepo, MIT license
+- [x] Steering: 9 files, all 4 inclusion modes
+- [x] Spec `protocol-pairing`: 11/11 tasks
+- [x] `@crossboard/protocol`, `@crossboard/hub`: 13 properties
+- [x] `@crossboard/hub-node`: WebSocket `HubServer`, `HubStore`, LAN address picking
+- [x] `tools/hub-cli` (`npm run hub`): headless hub with a terminal QR
+- [x] `tools/fake-phone` (`npm run fake-phone`): CLI, JSON scenarios, `arena`
+- [x] Custom agent `rogue-device`: 3 subagent runs (2 parallel), 26 scenarios, 0 vulnerabilities, 2 harness gaps fixed
+- [x] Hooks: `guard-user-data` (**fired**), `spec-task-gate`, `propose-lesson`, `protocol-change-checklist`
+- [x] CI workflow (3 OSes, FC_RUNS=2000, latency artifact). It runs once the repo is pushed to GitHub.
+- [x] **92 tests passing**: local 18 s, CI level 130 s
 
 ## In progress
-- Nothing. This is a clean checkpoint and a good place to commit.
+- Nothing. Clean checkpoint.
 
 ## Next
-1. **New Kiro session**, so the hooks load. Confirm that each hook fires and record the proof in KIRO_USAGE.md (see the "Hook verification" checklist there).
-2. `tools/fake-phone` CLI (pair from a URI, send text and files, scripted scenarios).
-3. Spec `desktop-hub`: Electron tray, WebSocket server, QR window, registry persistence, pull-mode hotkey + paste spike.
-4. Custom agent `rogue-device` (needs the fake-phone CLI).
-5. Phone: Expo dev build on a real device; spike the share-sheet target + QR scan + `PhonePeer` in Hermes.
+1. Spec `desktop-hub`: Electron tray app, QR pairing window, device list with colours and numbers, pull-mode hotkeys, clipboard write and paste keystroke, push-mode toggle. It reuses `HubServer`.
+2. Phone spike (needs the device): Expo dev build, QR scan, `PhonePeer` running in Hermes, share-sheet target. Measure Hermes crypto time.
+3. Demo replay (`tools/bench`) wired into `spec-task-gate`.
 
 ## Known bugs
 - None open.
 
 ## Blockers / needs from the user
-- **Real Android phone(s):** model and Android version. Two phones are needed for the multi-phone demo.
-- Android platform-tools (`adb`) are not installed.
-- An OpenRouter API key in `.env`, needed by Day 5.
-- To enable the human-commit gate, run once: `git config core.hooksPath .githooks`. I don't change git config myself.
+- **Android phone(s):** model and Android version (2 phones for the multi-phone demo) and `adb` (platform-tools). This is now the critical path.
+- An OpenRouter API key in `.env` by Day 5.
+- Push the repo to a public GitHub repo so CI runs. I won't create remotes or push without your go-ahead.
+- Optional: `git config core.hooksPath .githooks`.
 
 ## Decisions pending
-- Hotkey layout risk (AltGr): which keyboard layout does the demo laptop use?
-- Kiro IDE version ≥ 1.4.236? Needed for the `updatedInput` redaction hook (Day 6).
+- Demo keyboard layout (AltGr risk for Ctrl+Alt+digit).
+- Kiro IDE version ≥ 1.4.236 (needed for the `updatedInput` redaction hook).

@@ -12,11 +12,11 @@ Rule: no feature is listed unless it exists because Crossboard needs it.
 |---|---|---|---|
 | 1 | Android platform-truth steering (fileMatch) + approved-lessons pipeline | IDE | Steering written; lesson hook created; before/after experiment pending |
 | 2 | Spec-driven protocol + property-based tests; PBT suite used to score a vibe-coded rival | IDE | Spec done, 13 properties passing; experiment pending |
-| 3 | Fake-phone fleet + `rogue-device` custom agents as parallel subagents | IDE | `sealRaw()` hook point ready; CLI + agent next |
+| 3 | Fake-phone fleet + `rogue-device` custom agents as parallel subagents | IDE | **Done**: 26 agent scenarios, 0 vulns, 2 harness gaps found and fixed, all in regression |
 | 4 | Demo-as-test: replay the demo after each spec task, enforce latency budget | IDE (PostTaskExec) + CI | Gate hook created (verify only so far) |
 | 5 | Prompt-injection red team: `red-team` agent builds corpus, command hook runs deterministic eval | IDE + pre-commit | Day 5 |
 | 6 | Crossboard MCP server + Kiro Power + PreToolUse hook that forces redaction | IDE (+ Crew, conditional) | Day 6 |
-| + | Privacy guard hook: agent can't read real user data | IDE | Created, self-tested 6/6, firing proof pending |
+| + | Privacy guard hook: agent can't read real user data | IDE | **Fired and blocked** in a real session (2026-11-26) |
 
 ---
 
@@ -79,7 +79,39 @@ The device-number allocator gets built twice:
 P10 and P11 then run against both versions. Record the failures, shrunk counterexamples, time spent, and lines of code.
 
 ## 3. Custom agents and subagents
-_Planned: `rogue-device` (Day 2–4) and `red-team` (Day 5)._
+
+### `rogue-device` (`.kiro/agents/rogue-device.md`)
+**Problem:** testing several phones, guest devices and hostile devices with real hardware is slow, and the dangerous cases are the ones a developer doesn't think to try.
+
+**How it works**
+- The agent plays a hostile phone on the LAN. It writes JSON attack scenarios and runs them with `fake-phone arena`, which starts a throwaway hub plus a victim phone and checks 8 security invariants.
+- **Least privilege is enforced in config, not just in the prompt:**
+  - shell allowed only for `node tools/fake-phone/dist/cli.js arena *`;
+  - `fs_write` denied outside `evals/rogue/**`;
+  - web, git, npm and deletes denied;
+  - reads of real user data and `.env` denied.
+
+  The agent cannot "fix" what it attacks, so its reports stay honest.
+- **It knows only what a real LAN attacker could know.** Placeholders give it photographed QR codes, the victim's public key and device id, but never the victim's secret or session keys.
+
+**Run as subagents:** 3 dispatches, 2 of them in parallel.
+
+| Goal | Scenarios | Confirmed | Coverage gap the agent reported |
+|---|---|---|---|
+| pairing | 7 | 0 | Arena exposed no bare token for `connect-as` in pair mode. Fixed with `{{PAIR_TOKEN}}` / `{{STALE_TOKEN}}` |
+| transfer | 10 | 0 | Its "conflicting duplicate chunk" scenario used a 1-chunk item, so the branch was only reached by PBT |
+| session | 9 | 0 | **Pre-handshake frames were unreachable**: every step completed a valid handshake. Fixed with `raw-connect`; `regression-preauth.json` now covers zero and low-order ephemeral keys and truncated or out-of-order frames |
+
+**Before/after evidence**
+- **Before:** 54 in-process tests, and no test had ever sent the hub a malformed HS1 over a socket.
+- **After:**
+  - 92 tests, including 27 arena scenarios replayed on every `verify`, every spec task (hook) and every CI run;
+  - the agent-found gap closed;
+  - all agent writes confined to `evals/rogue/`, checked with `git status` after each run.
+
+**Honest result:** the agents found **no vulnerabilities**. Their value was (a) 26 adversarial regression tests we didn't have to write, and (b) two coverage gaps in our own test harness. Both are recorded in `evals/rogue/findings-*.md`.
+
+_Planned: `red-team` (prompt-injection corpus for the AI layer, Day 5)._
 
 ## 4. Hooks
 
@@ -88,13 +120,17 @@ _Planned: `rogue-device` (Day 2–4) and `red-team` (Day 5)._
 | `guard-user-data` | PreToolUse (anchored tool-ID regex) | command `scripts/hooks/guard-user-data.mjs`, exit 2 = block | The agent must never pull real paired keys or clipboard items into its context. Steering asks; this hook enforces |
 | `spec-task-gate` | PostTaskExec | command `node scripts/verify.mjs` | Every spec task ends with typecheck + 54 tests; later also the latency replay |
 | `propose-lesson` | PostTaskExec | agent prompt | Turns failures caused by wrong assumptions into *proposed* steering rules; a human approves them |
+| `protocol-change-checklist` | PostFileSave on `packages/protocol/src/(messages\|constants\|handshake\|transport).ts` | agent prompt | Enforces the protocol-contract rules at the moment the wire changes: version bump + design doc, PBT arbitrary, handling on both peers, a new rogue scenario |
+
+**Firing proof so far**
+- `guard-user-data`, 2026-11-26: `read_file .crossboard/registry.json` was intercepted with "Blocked by Crossboard privacy guard: this tool call targets the real Crossboard user-data directory…" and the tool did not execute.
 
 **What didn't work at first**
 - The first `guard-user-data` matcher was `read|shell|write|@mcp`. The docs say a matcher with regex metacharacters is evaluated only as a regex against tool IDs, so the `shell` and `@mcp` tags would never match. It was replaced with an explicit anchored list of tool IDs.
 - File hooks (File Save, File Create) fire only for agent edits. Checks that must also cover human edits run from `.githooks/pre-commit`.
 
 ### Hook verification checklist (run in a fresh session; hooks load at session start)
-- [ ] `guard-user-data`: ask Kiro to `read_file .crossboard/registry.json`. Expect "Blocked by Crossboard privacy guard". Screenshot the hook card.
+- [x] `guard-user-data`: ask Kiro to `read_file .crossboard/registry.json`. Expect "Blocked by Crossboard privacy guard". (Done 2026-11-26. Still take a screenshot of the hook card for the video.)
 - [ ] `guard-user-data`: ask Kiro to read `packages/protocol/src/messages.ts`. Expect it to be allowed.
 - [ ] `spec-task-gate`: run any spec task. Expect `verify: tests ok` in the hook output.
 - [ ] `propose-lesson`: after a task with a real wrong-assumption failure, expect an entry in `lessons-proposed.md`.
