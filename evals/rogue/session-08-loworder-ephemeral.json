@@ -1,0 +1,8 @@
+{
+  "name": "session-08: resume presenting an all-zero (low-order) static key",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "connect-as", "secretKeyHex": "0000000000000000000000000000000000000000000000000000000000000000", "mode": "resume" },
+    { "do": "expect", "event": "error" }
+  ]
+}

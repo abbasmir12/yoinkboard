@@ -1,0 +1,7 @@
+{
+  "name": "pairing-07: legitimate pair via PAIR_URI must get number 2, never the victim's 1",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue" },
+    { "do": "expect", "event": "welcome" }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "pairing-05: resume presenting a chosen secret key, hoping to land on the victim's identity",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue" },
+    { "do": "connect-as", "secretKeyHex": "0000000000000000000000000000000000000000000000000000000000000001", "mode": "resume" }
+  ]
+}

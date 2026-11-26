@@ -1,0 +1,8 @@
+{
+  "name": "transfer-01: send item.chunk for an itemId that was never offered (aimed at another phone's data)",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue" },
+    { "do": "send-raw", "msg": { "type": "item.chunk", "itemId": "0123456789abcdef0123456789abcdef", "index": 0 }, "bodyHex": "deadbeef" },
+    { "do": "expect", "event": "item.ack", "status": "rejected" }
+  ]
+}

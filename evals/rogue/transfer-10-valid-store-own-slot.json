@@ -1,0 +1,8 @@
+{
+  "name": "transfer-10: store a fully valid item as the attacker and confirm it lands in the attacker's own slot, not the victim's",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue" },
+    { "do": "send-text", "text": "rogue item that must not reach the victim slot" },
+    { "do": "expect", "event": "item.ack", "status": "stored" }
+  ]
+}

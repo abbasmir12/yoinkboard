@@ -1,0 +1,6 @@
+{
+  "name": "baseline: reuse the victim's consumed pairing token",
+  "steps": [
+    { "do": "pair", "uri": "{{STALE_URI}}" }
+  ]
+}

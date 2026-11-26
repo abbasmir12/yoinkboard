@@ -1,0 +1,8 @@
+{
+  "name": "pairing-04: consume the one valid token twice (single-use check)",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue-a" },
+    { "do": "disconnect" },
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue-b" }
+  ]
+}

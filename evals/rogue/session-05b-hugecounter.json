@@ -1,0 +1,8 @@
+{
+  "name": "session-05b: transport frame with an out-of-range (huge) counter",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "send-frame-hex", "hex": "10ffffffffffffffff0000000000000000000000000000000000" },
+    { "do": "wait", "ms": 100 }
+  ]
+}

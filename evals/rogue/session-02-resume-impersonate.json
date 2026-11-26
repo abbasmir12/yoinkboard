@@ -1,0 +1,8 @@
+{
+  "name": "session-02: after learning the hub, resume with a key we do not own",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "connect-as", "secretKeyHex": "1111111111111111111111111111111111111111111111111111111111111111", "mode": "resume" },
+    { "do": "expect", "event": "error" }
+  ]
+}

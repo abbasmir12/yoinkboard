@@ -1,0 +1,9 @@
+{
+  "name": "session-04: replay a previously sealed transport frame",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "ping" },
+    { "do": "replay-last" },
+    { "do": "wait", "ms": 200 }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "pairing-06: pair once, then hammer the consumed token from fresh keys to exceed one pairing",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue-a" },
+    { "do": "disconnect" },
+    { "do": "connect-as", "secretKeyHex": "2222222222222222222222222222222222222222222222222222222222222222", "mode": "pair", "tokenB64": "{{PAIR_URI}}" },
+    { "do": "connect-as", "secretKeyHex": "3333333333333333333333333333333333333333333333333333333333333333", "mode": "pair", "tokenB64": "{{PAIR_URI}}" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "session-07: send an error message hoping the hub drops other connections",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "send-raw", "msg": { "type": "error", "code": "integrity", "message": "x" } },
+    { "do": "wait", "ms": 200 }
+  ]
+}

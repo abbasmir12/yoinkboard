@@ -1,0 +1,20 @@
+{
+  "name": "regression: pre-handshake frames (zero / low-order ephemeral, truncated HS1, HS3 first, transport first)",
+  "steps": [
+    { "do": "raw-connect" },
+    { "do": "send-frame-hex", "hex": "010000000000000000000000000000000000000000000000000000000000000000" },
+    { "do": "expect", "event": "socket.closed" },
+    { "do": "raw-connect" },
+    { "do": "send-frame-hex", "hex": "01e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800" },
+    { "do": "expect", "event": "socket.closed" },
+    { "do": "raw-connect" },
+    { "do": "send-frame-hex", "hex": "0101" },
+    { "do": "expect", "event": "socket.closed" },
+    { "do": "raw-connect" },
+    { "do": "send-frame-hex", "hex": "03000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" },
+    { "do": "expect", "event": "socket.closed" },
+    { "do": "raw-connect" },
+    { "do": "send-frame-hex", "hex": "10000000000000000000000000000000000000000000000000" },
+    { "do": "expect", "event": "socket.closed" }
+  ]
+}

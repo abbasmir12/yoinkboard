@@ -1,0 +1,7 @@
+{
+  "name": "pairing-03: resume as a device that was never paired",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue" },
+    { "do": "connect-as", "secretKeyHex": "1111111111111111111111111111111111111111111111111111111111111111", "mode": "resume" }
+  ]
+}

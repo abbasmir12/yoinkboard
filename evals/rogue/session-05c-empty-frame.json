@@ -1,0 +1,9 @@
+{
+  "name": "session-05c: empty and sub-overhead raw frames",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "send-frame-hex", "hex": "" },
+    { "do": "send-frame-hex", "hex": "10" },
+    { "do": "wait", "ms": 100 }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "pairing-01: reuse the victim's already-consumed token (STALE_URI)",
+  "steps": [
+    { "do": "pair", "uri": "{{STALE_URI}}", "deviceName": "rogue" }
+  ]
+}

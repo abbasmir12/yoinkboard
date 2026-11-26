@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Protocol change checklist",
+      "trigger": "PostFileSave",
+      "description": "When the agent changes the wire contract, checks the protocol-contract steering rules: version bump + design doc for breaking changes, PBT round-trip for new messages, handling in HubPeer and PhonePeer, and a rogue-device scenario for new attack surface.",
+      "matcher": "packages[\\\\/]protocol[\\\\/]src[\\\\/](messages|constants|handshake|transport)\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "You just changed a wire-contract file ({filePath}). Before continuing, check and report each item (ok / missing / n/a):\n1. Is the change breaking (removed/renamed field, changed meaning, changed frame layout or crypto)? If yes: PROTOCOL_VERSION bumped AND .kiro/specs/protocol-pairing/design.md updated in this change.\n2. New or changed message type: zod schema in messages.ts, an arbitrary in packages/protocol/test/arbitraries.ts so P7 round-trips it, and handling in BOTH packages/hub/src/hub.ts (HubPeer) and packages/protocol/src/phone-peer.ts (PhonePeer), or an explicit bad_message reply.\n3. New LIMITS or size-bearing fields are checked before allocating.\n4. New attack surface: add at least one scenario under evals/rogue/ (it becomes a regression test automatically), or say why none is needed.\nFix anything missing, then run `npm run verify`. Do not print clipboard content."
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "session-05: inject malformed transport frames to crash the hub",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "send-frame-hex", "hex": "00ffffffffffffffff00000000000000000000000000000000" },
+    { "do": "wait", "ms": 100 }
+  ]
+}

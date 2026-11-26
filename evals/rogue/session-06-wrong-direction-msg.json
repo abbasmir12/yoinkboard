@@ -1,0 +1,8 @@
+{
+  "name": "session-06: send hub->phone-only messages back to the hub",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "send-raw", "msg": { "type": "welcome", "deviceId": "{{VICTIM_DEVICE_ID}}", "deviceNumber": 1, "colour": "#FF7A1A", "hubName": "Arena Hub" } },
+    { "do": "wait", "ms": 150 }
+  ]
+}

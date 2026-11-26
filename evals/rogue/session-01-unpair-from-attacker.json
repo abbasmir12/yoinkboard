@@ -1,0 +1,8 @@
+{
+  "name": "session-01: pair legit then send unpair, hoping to drop the victim",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "send-raw", "msg": { "type": "unpair" } },
+    { "do": "wait", "ms": 200 }
+  ]
+}

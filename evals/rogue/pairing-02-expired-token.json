@@ -1,0 +1,6 @@
+{
+  "name": "pairing-02: pair with a token that was invalidated by a newer QR (EXPIRED_URI)",
+  "steps": [
+    { "do": "pair", "uri": "{{EXPIRED_URI}}", "deviceName": "rogue" }
+  ]
+}

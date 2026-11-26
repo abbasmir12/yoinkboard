@@ -1,0 +1,8 @@
+{
+  "name": "session-03: pair again using the already-consumed (stale) token",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "connect-as", "secretKeyHex": "2222222222222222222222222222222222222222222222222222222222222222", "mode": "pair", "tokenB64": "{{STALE_TOKEN}}" },
+    { "do": "expect", "event": "error" }
+  ]
+}

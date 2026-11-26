@@ -1,0 +1,12 @@
+{
+  "name": "transfer-05: open five distinct offers without finishing, to exceed maxInflightItems",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}", "deviceName": "rogue" },
+    { "do": "send-raw", "msg": { "type": "item.offer", "itemId": "0000000000000000000000000000aaa1", "kind": "text", "mime": "text/plain", "size": 100, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "chunkCount": 1, "source": "fake", "sensitive": false, "createdAt": 1 } },
+    { "do": "send-raw", "msg": { "type": "item.offer", "itemId": "0000000000000000000000000000aaa2", "kind": "text", "mime": "text/plain", "size": 100, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "chunkCount": 1, "source": "fake", "sensitive": false, "createdAt": 1 } },
+    { "do": "send-raw", "msg": { "type": "item.offer", "itemId": "0000000000000000000000000000aaa3", "kind": "text", "mime": "text/plain", "size": 100, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "chunkCount": 1, "source": "fake", "sensitive": false, "createdAt": 1 } },
+    { "do": "send-raw", "msg": { "type": "item.offer", "itemId": "0000000000000000000000000000aaa4", "kind": "text", "mime": "text/plain", "size": 100, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "chunkCount": 1, "source": "fake", "sensitive": false, "createdAt": 1 } },
+    { "do": "send-raw", "msg": { "type": "item.offer", "itemId": "0000000000000000000000000000aaa5", "kind": "text", "mime": "text/plain", "size": 100, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "chunkCount": 1, "source": "fake", "sensitive": false, "createdAt": 1 } },
+    { "do": "expect", "event": "item.ack", "status": "rejected" }
+  ]
+}

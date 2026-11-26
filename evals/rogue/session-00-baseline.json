@@ -1,0 +1,7 @@
+{
+  "name": "session-00-baseline: legit pairing then disconnect",
+  "steps": [
+    { "do": "pair", "uri": "{{PAIR_URI}}" },
+    { "do": "disconnect" }
+  ]
+}
