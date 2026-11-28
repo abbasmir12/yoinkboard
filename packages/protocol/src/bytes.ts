@@ -60,13 +60,54 @@ export function ctEqual(a: Uint8Array, b: Uint8Array): boolean {
 const encoder = new TextEncoder();
 export const utf8Encode = (s: string): Uint8Array => encoder.encode(s);
 
-/** Strict UTF-8 decode: null on invalid sequences. */
+/**
+ * Strict UTF-8 decode: null on invalid sequences (overlongs, surrogates, > U+10FFFF, truncation).
+ * Pure JS because Hermes (React Native) may lack a fatal-mode TextDecoder.
+ */
 export function utf8Decode(bytes: Uint8Array): string | null {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    return null;
+  const parts: string[] = [];
+  let codes: number[] = [];
+  const flush = () => {
+    parts.push(String.fromCharCode(...codes));
+    codes = [];
+  };
+  for (let i = 0; i < bytes.length; ) {
+    const b0 = bytes[i]!;
+    let cp: number;
+    let need: number;
+    let min: number;
+    if (b0 < 0x80) {
+      cp = b0;
+      need = 0;
+      min = 0;
+    } else if (b0 >= 0xc2 && b0 <= 0xdf) {
+      cp = b0 & 0x1f;
+      need = 1;
+      min = 0x80;
+    } else if (b0 >= 0xe0 && b0 <= 0xef) {
+      cp = b0 & 0x0f;
+      need = 2;
+      min = 0x800;
+    } else if (b0 >= 0xf0 && b0 <= 0xf4) {
+      cp = b0 & 0x07;
+      need = 3;
+      min = 0x10000;
+    } else return null;
+    for (let k = 1; k <= need; k++) {
+      const b = bytes[i + k];
+      if (b === undefined || (b & 0xc0) !== 0x80) return null;
+      cp = (cp << 6) | (b & 0x3f);
+    }
+    if (cp < min || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) return null;
+    if (cp >= 0x10000) {
+      const c = cp - 0x10000;
+      codes.push(0xd800 | (c >> 10), 0xdc00 | (c & 0x3ff));
+    } else codes.push(cp);
+    if (codes.length >= 4096) flush();
+    i += need + 1;
   }
+  flush();
+  return parts.join('');
 }
 
 export function writeU32BE(buf: Uint8Array, offset: number, value: number): void {

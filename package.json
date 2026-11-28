@@ -7,7 +7,8 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "tools/*"
+    "tools/*",
+    "apps/phone"
   ],
   "scripts": {
     "typecheck": "tsc -b packages/protocol packages/hub packages/hub-node tools/fake-phone tools/hub-cli",

@@ -19,7 +19,7 @@ Models often write Android code that compiles and then silently does nothing on 
 ## Screenshots
 - **[doc]** Observe `MediaStore.Images.Media.EXTERNAL_CONTENT_URI` with a `ContentObserver` registered from a foreground service.
 - **[doc]** New media rows may first appear with `IS_PENDING = 1`. Only read the file after `IS_PENDING = 0`. Observers can fire several times for one image, so de-duplicate by `_ID`.
-- **[verify]** Identify screenshots by `RELATIVE_PATH` containing `Screenshots/` (it varies by OEM: `Pictures/Screenshots/`, `DCIM/Screenshots/`). Do not rely on the file-name prefix alone.
+- **[device]** Identify screenshots by `RELATIVE_PATH` matching `/screenshot/i` (**singular, case-insensitive**), not the literal `Screenshots/`. On our Infinix X670 (Android 13, XOS 13) MediaStore rows use `RELATIVE_PATH = Pictures/Screenshot/` and names like `Screenshot_20261127-172913.jpg` (**JPEG, not PNG**), even though both `/sdcard/Pictures/Screenshots` and `/sdcard/Screenshots` directories exist. Other OEMs use `Pictures/Screenshots/` or `DCIM/Screenshots/`. Do not rely on the file-name prefix alone. (DEVLOG 2026-11-27)
 - **[doc]** API 33+ needs the `READ_MEDIA_IMAGES` runtime permission. API 34+ users can grant "selected photos only" (`READ_MEDIA_VISUAL_USER_SELECTED`), which hides new screenshots. Detect this and ask for full access.
 - **[doc]** `registerScreenCaptureCallback` (API 34) only reports screenshots of *our own* visible activity. It is useless for this feature.
 
