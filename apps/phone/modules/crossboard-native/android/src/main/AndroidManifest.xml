@@ -1,0 +1,64 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+
+  <!-- A: auto screenshot sync -->
+  <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- D: power mode. READ_LOGS can only be granted with adb; overlay lets us start the reader from the background. -->
+  <uses-permission android:name="android.permission.READ_LOGS" tools:ignore="ProtectedPermissions" />
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+  <application>
+    <service
+      android:name=".SyncService"
+      android:exported="false"
+      android:foregroundServiceType="connectedDevice" />
+
+    <!-- B + D: invisible activity that gains focus just long enough to read the clipboard (Android 10+ rule) -->
+    <activity
+      android:name=".ClipReaderActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:launchMode="singleInstance"
+      android:taskAffinity="dev.crossboard.clipreader"
+      android:theme="@style/Crossboard.Invisible" />
+
+    <!-- C: share sheet target -->
+    <activity
+      android:name=".ShareActivity"
+      android:exported="true"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:taskAffinity="dev.crossboard.share"
+      android:label="Send to laptop"
+      android:theme="@style/Crossboard.Invisible">
+      <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="image/*" />
+      </intent-filter>
+    </activity>
+
+    <!-- B: Quick Settings tile -->
+    <service
+      android:name=".SendTileService"
+      android:exported="true"
+      android:icon="@android:drawable/ic_menu_upload"
+      android:label="Send clipboard"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

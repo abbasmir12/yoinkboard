@@ -198,3 +198,28 @@ On Windows, the app starts `powershell -File crossboard-paste.ps1` once. The scr
 **Measured:** 114 ms warm, 354 ms on the first paste, excluding the human key-release wait.
 
 **macOS/Linux:** not implemented yet. The app falls back to "Copied. Press Ctrl+V".
+
+## ADR-013: Automatic capture on Android (tile, share sheet, screenshots, power mode)
+**Status:** Accepted (2026-11-28). This supersedes the "rejected" list in ADR-003 for the opt-in power mode only.
+
+**Decision.** A local Expo module (`apps/phone/modules/crossboard-native`, Kotlin) provides four capture paths. All of them hand items to JS through `Bridge`, which queues up to 10 items while JS isn't listening. JS owns the encrypted link.
+
+| Path | Mechanism | Default |
+|---|---|---|
+| A. Screenshots | `SyncService` (foreground, type `connectedDevice`) plus a MediaStore `ContentObserver`: `RELATIVE_PATH` like `%screenshot%`, `IS_PENDING=0`, added after service start, de-duplicated by `_ID` | On, once photo access is granted |
+| B. Quick Settings tile | `SendTileService` opens the invisible `ClipReaderActivity`, which reads the clip in `onWindowFocusChanged(true)` (PendingIntent on API 34+) | Available |
+| C. Share sheet | `ShareActivity` handles `ACTION_SEND` for `text/plain` and `image/*`, labelled "Send to laptop" | Available |
+| D. Power mode | A registered no-op clip listener makes ClipboardService log `Denying clipboard access to dev.crossboard.phone` on every copy. A logcat reader (needs `READ_LOGS`, granted via adb) matches that one line and starts `ClipReaderActivity` (needs "Display over other apps" to start from the background) | **Off**. Opt-in, with setup steps in the app |
+
+**Why D despite the privacy cost.** The user asked for fully automatic text sync. Android 10+ offers no supported way to get it. KDE Connect ships the same technique, so there is precedent.
+
+**Privacy constraints on D**
+- The logcat filter is `ClipboardService:*` only, read from "now" (`-T 1`).
+- The code compares each line to one fixed string, then discards it. Lines are never stored, forwarded or logged.
+- D is off by default, the in-app text explains what it reads, and the persistent notification says "Auto-sending copied text" while it runs.
+- Clips marked sensitive (`EXTRA_IS_SENSITIVE`) are sent with `sensitive: true`, so the hub never offers them to AI.
+
+**Risks**
+- OEM logcat formats differ, and the Infinix X670 is still untested. If no line matches, D does nothing and B and C still work.
+- Android shows its "Crossboard pasted from your clipboard" toast on every read.
+- `READ_LOGS` grants are lost on uninstall.

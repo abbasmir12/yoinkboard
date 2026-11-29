@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { utf8Encode, type MimeType } from '@crossboard/protocol';
 
+import { AutoSend } from '@/components/auto-send';
 import { runCryptoBench } from '@/lib/bench';
 import { forget, reconnect, send, useCrossboard } from '@/lib/store';
 
@@ -98,6 +99,9 @@ export default function Home() {
       <Pressable style={[st.secondary, busy && st.disabled]} disabled={busy} onPress={sendImage}>
         <Text style={st.secondaryText}>Send a screenshot or photo</Text>
       </Pressable>
+
+      <Text style={st.section}>Automatic sending</Text>
+      <AutoSend />
 
       <Text style={st.section}>Recent</Text>
       {s.sends.length === 0 ? <Text style={st.muted}>Nothing sent yet.</Text> : null}

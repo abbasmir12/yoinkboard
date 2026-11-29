@@ -73,7 +73,7 @@ Security properties:
 | type | direction | header fields | body |
 |---|---|---|---|
 | `welcome` | H→P | `deviceId, deviceNumber, colour, hubName` | none |
-| `item.offer` | P→H | `itemId, kind: text\|image, mime, size, sha256, chunkCount, source: share\|tile\|app\|screenshot\|fake, sensitive, createdAt` | none |
+| `item.offer` | P→H | `itemId, kind: text\|image, mime, size, sha256, chunkCount, source: share\|tile\|app\|screenshot\|auto\|fake, sensitive, createdAt` | none |
 | `item.chunk` | P→H | `itemId, index` | bytes |
 | `item.ack` | H→P | `itemId, status: stored\|rejected, reason?` | none |
 | `ping` / `pong` | both | `t` / `t, echo` | none |
@@ -136,3 +136,7 @@ Error codes: `bad_message`, `unsupported_version`, `bad_token`, `unknown_device`
 ## Testing strategy
 - Unit tests cover the known vectors (fixed keys produce fixed transcripts) so that accidental changes get caught.
 - Property tests P1–P13 run with 200 runs by default, and with 2000 runs when `FC_RUNS=2000` is set in CI.
+
+## Changelog
+- 2026-11-28: added item source `auto` (phone power mode, clipboard captured without a tap). Additive. Phones that send `auto` need a hub from this commit or later; no version bump, because no released build exists yet.
+

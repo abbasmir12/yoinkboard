@@ -60,5 +60,5 @@ export type ItemKind = (typeof ITEM_KINDS)[number];
 export const MIME_TYPES = ['text/plain', 'image/png', 'image/jpeg', 'image/webp'] as const;
 export type MimeType = (typeof MIME_TYPES)[number];
 
-export const ITEM_SOURCES = ['share', 'tile', 'app', 'screenshot', 'fake'] as const;
+export const ITEM_SOURCES = ['share', 'tile', 'app', 'screenshot', 'auto', 'fake'] as const;
 export type ItemSource = (typeof ITEM_SOURCES)[number];

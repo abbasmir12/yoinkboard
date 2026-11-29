@@ -1,6 +1,9 @@
 // App-wide state: identity, paired hub, live link, recent sends (metadata only).
+import { File } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
-import { decodePairingUri, type ItemMeta, type Welcome } from '@crossboard/protocol';
+import { PermissionsAndroid, Platform } from 'react-native';
+import { decodePairingUri, utf8Encode, type ItemMeta, type MimeType, type Welcome } from '@crossboard/protocol';
+import { CrossboardNative, type NativeItem } from '../../modules/crossboard-native';
 import { hubFromPayload, loadHub, loadOrCreateKey, saveHub, type PairedHub } from './identity';
 import { HubLink, type LinkStatus } from './link';
 
@@ -44,7 +47,11 @@ function attach(l: HubLink) {
 export async function init(): Promise<void> {
   const hub = await loadHub();
   set({ ready: true, hub });
-  if (hub) void reconnect();
+  attachNative();
+  if (hub) {
+    void reconnect();
+    void startBackgroundSync();
+  }
 }
 
 export async function pairFromUri(uri: string): Promise<void> {
@@ -59,6 +66,7 @@ export async function pairFromUri(uri: string): Promise<void> {
   const saved = { ...hub, deviceNumber: w.deviceNumber, colour: w.colour };
   await saveHub(saved);
   set({ hub: saved });
+  void startBackgroundSync();
 }
 
 export async function reconnect(): Promise<void> {
@@ -83,7 +91,49 @@ export async function send(bytes: Uint8Array, meta: Omit<ItemMeta, 'createdAt'>)
   return entry;
 }
 
+// ---- native capture (tile, share sheet, screenshots, power mode) ----------------------------
+const IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+let chain: Promise<unknown> = Promise.resolve();
+
+/** Items are sent one at a time, in capture order. Content is never logged. */
+function enqueue(item: NativeItem): void {
+  chain = chain.then(() => sendNative(item)).catch(() => {});
+}
+
+async function sendNative(item: NativeItem): Promise<void> {
+  if (!state.hub) return;
+  if (item.kind === 'text') {
+    await send(utf8Encode(item.text), { kind: 'text', mime: 'text/plain', source: item.source, sensitive: item.sensitive });
+    return;
+  }
+  try {
+    const bytes = await new File(item.path).bytes();
+    const mime = (IMAGE_MIMES.has(item.mime) ? item.mime : 'image/jpeg') as MimeType;
+    await send(bytes, { kind: 'image', mime, source: item.source, sensitive: false });
+  } finally {
+    CrossboardNative?.discard(item.path);
+  }
+}
+
+let nativeAttached = false;
+export function attachNative(): void {
+  if (!CrossboardNative || nativeAttached) return;
+  nativeAttached = true;
+  CrossboardNative.addListener('onItem', enqueue);
+  for (const item of CrossboardNative.drain()) enqueue(item);
+}
+
+/** Starts the foreground service once paired, after asking for the permissions it needs. */
+export async function startBackgroundSync(): Promise<void> {
+  if (!CrossboardNative || Platform.OS !== 'android' || !state.hub) return;
+  const wanted = [PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS, PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES].filter(Boolean);
+  await PermissionsAndroid.requestMultiple(wanted);
+  await CrossboardNative.startService();
+  CrossboardNative.setOption('autoScreenshots', CrossboardNative.status().autoScreenshots); // re-apply after grants
+}
+
 export async function forget(): Promise<void> {
+  await CrossboardNative?.stopService();
   link?.unpair();
   link = null;
   await saveHub(null);
