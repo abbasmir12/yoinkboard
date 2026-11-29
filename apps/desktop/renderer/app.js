@@ -138,10 +138,15 @@ function render() {
     renderPair();
   }
   $('push').classList.toggle('on', state.pushMode);
+  $('assistant').classList.toggle('on', state.assistant);
+  $('voice').classList.toggle('on', state.voice);
+  if (!state.aiReady) $('aiDesc').textContent = 'AI is off: add CROSSBOARD_AI_API_KEY to .env and restart.';
   $('helper').textContent = { ready: 'Ready: pastes into the app you are typing in.', starting: 'Starting…', unavailable: 'Unavailable on this system. Crossboard copies; you press Ctrl+V.' }[state.pasteHelper];
 }
 
 $('push').addEventListener('click', () => cb.setPushMode(!state.pushMode));
+$('assistant').addEventListener('click', () => cb.setSetting('assistant', !state.assistant));
+$('voice').addEventListener('click', () => cb.setSetting('voice', !state.voice));
 cb.on('state', (s) => ((state = s), render()));
 cb.on('tab', (t) => setTab(t));
 cb.on('paired', ({ deviceId }) => {

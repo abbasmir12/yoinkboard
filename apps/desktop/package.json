@@ -17,6 +17,7 @@
     "@huggingface/transformers": "^4.3.2",
     "@ricky0123/vad-web": "^0.0.31",
     "bonjour-service": "^1.4.4",
-    "tesseract.js": "^7.0.0"
+    "tesseract.js": "^7.0.0",
+    "@crossboard/ai": "0.1.0"
   }
 }

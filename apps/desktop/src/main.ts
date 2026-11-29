@@ -12,6 +12,10 @@ import { decidePaste, type PickerCandidate } from './core/paste-action.js';
 import { DEFAULT_SETTINGS, parseSettings, serializeSettings, type Settings } from './core/settings.js';
 import { buildViewState } from './core/view-state.js';
 import { PasteHelper, type HelperStatus } from './paste-helper.js';
+import { aiConfigFromEnv, type AiConfig } from '@crossboard/ai';
+import { Assistant } from './assistant.js';
+import { loadEnvFile } from './env.js';
+import { MlWorker } from './ml.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(here, '..');
@@ -30,6 +34,10 @@ let helper: PasteHelper;
 let helperStatus: HelperStatus = 'starting';
 let advertised: string | null = null;
 let pairing: { qr: string; expiresAt: number; address: string } | null = null;
+let ai: AiConfig;
+let ml: MlWorker;
+let assistant: Assistant | null = null;
+const repoRoot = join(appRoot, '..', '..');
 
 const log = (o: object) => console.log(JSON.stringify({ t: Date.now(), ...o }));
 
@@ -69,6 +77,7 @@ function onHubEvent(e: HubEvent): void {
   log(e);
   if (e.type === 'paired' && pairing) pairing = null; // displayed QR is spent (Req 2.3)
   if (e.type === 'item.stored' && settings.pushMode) void writeClipboard(e.deviceId, e.itemId);
+  if (e.type === 'item.stored') assistant?.onItemStored(e.deviceId, e.itemId);
   if (e.type === 'paired') mainWin?.webContents.send('paired', { deviceId: e.deviceId, number: e.deviceNumber });
   scheduleBroadcast();
 }
@@ -88,6 +97,9 @@ function viewState() {
       address: advertised,
       port: server.port,
       pushMode: settings.pushMode,
+      voice: settings.voice,
+      assistant: settings.assistant,
+      aiReady: ai?.enabled ?? false,
       hotkeyFailures,
       pasteHelper: helperStatus,
     }),
@@ -268,6 +280,12 @@ ipcMain.handle('device:unpair', (_e, deviceId: unknown) => {
   if (typeof deviceId === 'string' && /^[0-9a-f]{16}$/.test(deviceId)) server.unpair(deviceId);
 });
 ipcMain.handle('settings:pushMode', (_e, on: unknown) => setPushMode(on === true));
+ipcMain.handle('settings:set', (_e, key: unknown, on: unknown) => {
+  if (key !== 'voice' && key !== 'assistant') return;
+  settings = { ...settings, [key]: on === true };
+  writeFileSync(settingsFile, serializeSettings(settings));
+  broadcast();
+});
 ipcMain.handle('picker:choose', async (_e, deviceId: unknown) => {
   popup?.hide(); // return focus to the target app first
   if (typeof deviceId !== 'string') return;
@@ -282,6 +300,7 @@ app.on('before-quit', () => (quitting = true));
 app.on('will-quit', () => {
   globalShortcut.unregisterAll();
   helper?.stop();
+  ml?.stop();
   void server?.close();
 });
 app.on('window-all-closed', () => {
@@ -298,6 +317,14 @@ app.whenReady().then(async () => {
   };
   helper.start();
   await startHub();
+  // AI config: env vars, then .env (dev: repo root; installed: userData). The key is never logged.
+  const env = { ...loadEnvFile([process.env.CROSSBOARD_ENV_FILE ?? '', join(repoRoot, '.env'), join(app.getPath('userData'), '.env')].filter(Boolean)), ...process.env };
+  ai = aiConfigFromEnv(env);
+  log({ type: 'ai.config', enabled: ai.enabled, model: ai.model, decisionModel: ai.decisionModel });
+  const modelDir = process.env.CROSSBOARD_MODEL_DIR ?? join(repoRoot, '.cache', 'models');
+  ml = new MlWorker(join(appRoot, 'ml-worker.mjs'), modelDir);
+  ml.start();
+  assistant = new Assistant({ appRoot, hub: () => server.hub, ml, ai, settings: () => settings, log });
   registerHotkeys();
   buildTray();
   showMain(server.hub.registry.devices.length ? 'devices' : 'pair');

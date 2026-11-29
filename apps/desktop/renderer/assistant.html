@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; media-src mediastream:;" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assistant.css" />
+</head>
+<body class="assistant">
+  <div class="as-card" id="card">
+    <div class="as-glow"></div>
+    <header class="as-head">
+      <span class="as-badge" id="badge">1</span>
+      <div class="as-titles">
+        <div class="as-title" id="title">New screenshot</div>
+        <div class="as-sub" id="sub">Infinix · 302 KB · just now</div>
+      </div>
+      <button class="as-icon" id="mute" title="Voice on/off" aria-label="Voice on/off">🔊</button>
+      <button class="as-icon" id="close" title="Close (item stays on Ctrl+Alt+V)" aria-label="Close">✕</button>
+    </header>
+
+    <div class="as-banner hidden" id="banner"></div>
+    <div class="as-preview" id="preview"></div>
+
+    <section class="as-stage" id="stage">
+      <div class="as-ask" id="ask">
+        <div class="as-eq" id="eq"><i></i><i></i><i></i><i></i></div>
+        <div class="as-question" id="question">Want me to look at it?</div>
+      </div>
+
+      <div class="as-listen hidden" id="listen">
+        <div class="as-orb-wrap">
+          <svg class="as-ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="29"></circle><circle class="fg" id="ring" cx="32" cy="32" r="29"></circle></svg>
+          <div class="as-orb" id="orb">🎙</div>
+        </div>
+        <div>
+          <div class="as-listen-title" id="listenTitle">Listening…</div>
+          <div class="as-listen-hint">Say <b>"yes, summarize it"</b>, <b>"what does this error mean?"</b> or <b>"not now"</b></div>
+        </div>
+      </div>
+
+      <div class="as-you hidden" id="you"></div>
+      <div class="as-think hidden" id="think"><span></span><span></span><span></span><em id="thinkText">Thinking…</em></div>
+      <div class="as-blocked hidden" id="blocked"></div>
+      <div class="as-error hidden" id="error"></div>
+    </section>
+
+    <div class="as-chat hidden" id="chat"></div>
+
+    <footer class="as-actions" id="actions">
+      <button class="as-primary" id="analyze">✨ Analyze</button>
+      <button class="as-ghost" id="mic">🎙 Speak</button>
+      <button class="as-ghost" id="later">Not now</button>
+    </footer>
+
+    <form class="as-input hidden" id="inputRow">
+      <input id="input" placeholder="Ask a follow-up…" autocomplete="off" maxlength="1000" />
+      <button type="button" class="as-icon" id="mic2" title="Speak">🎙</button>
+      <button type="submit" class="as-send" id="sendBtn" title="Send">➤</button>
+    </form>
+    <div class="as-foot" id="foot">Ctrl+Alt+V pastes it anytime · nothing is sent unless you say so</div>
+  </div>
+  <script src="assistant.js"></script>
+</body>
+</html>

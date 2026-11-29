@@ -9,6 +9,7 @@ export default defineConfig({
     alias: {
       '@crossboard/protocol': src('protocol'),
       '@crossboard/hub-node': src('hub-node'),
+      '@crossboard/ai': src('ai'),
       '@crossboard/hub': src('hub'),
     },
   },

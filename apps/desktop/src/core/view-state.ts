@@ -17,6 +17,9 @@ export interface ViewState {
   readonly port: number;
   readonly devices: readonly DeviceView[];
   readonly pushMode: boolean;
+  readonly voice: boolean;
+  readonly assistant: boolean;
+  readonly aiReady: boolean;
   readonly hotkeyFailures: readonly string[];
   readonly pasteHelper: 'ready' | 'starting' | 'unavailable';
 }

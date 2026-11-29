@@ -75,7 +75,7 @@ describe('desktop core', () => {
         const hub = build(s);
         const payloads = [
           decidePaste(hub, s.request),
-          buildViewState(hub, { address: '10.0.0.2', port: 47800, pushMode: false, hotkeyFailures: [], pasteHelper: 'ready' }),
+          buildViewState(hub, { address: '10.0.0.2', port: 47800, pushMode: false, voice: true, assistant: true, aiReady: true, hotkeyFailures: [], pasteHelper: 'ready' }),
         ];
         for (const p of payloads) {
           const json = JSON.stringify(p);
@@ -90,7 +90,7 @@ describe('desktop core', () => {
   it('D4: settings round-trip; corrupt input falls back to defaults', () => {
     fc.assert(
       fc.property(fc.boolean(), (pushMode) => {
-        expect(parseSettings(serializeSettings({ v: 1, pushMode }))).toEqual({ v: 1, pushMode });
+        expect(parseSettings(serializeSettings({ v: 1, pushMode, voice: !pushMode, assistant: true }))).toEqual({ v: 1, pushMode, voice: !pushMode, assistant: true });
       }),
     );
     fc.assert(fc.property(fc.string(), (t) => void parseSettings(t)));
