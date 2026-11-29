@@ -1,44 +1,41 @@
 # Crossboard: Status
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-11-28_
 
 ## Current phase
-**Phase 1 done. Phase 2 starts next:** desktop app (Electron) and the real phone.
+**Phase 2 done: the core product works end to end on real hardware.** Phone (Infinix X670, Android 13) → home Wi-Fi → Electron tray app → Ctrl+Alt+V pastes into Notepad. Next: AI suggestion chip + OCR.
 
 ## Time budget
 - Deadline: Fri 2026-12-04, 2:00 PM PT.
-- About 8 days left.
+- About 6 days left.
 
 ## Completed
-- [x] Planning, research, tracking docs, monorepo, MIT license
-- [x] Steering: 9 files, all 4 inclusion modes
-- [x] Spec `protocol-pairing`: 11/11 tasks
-- [x] `@crossboard/protocol`, `@crossboard/hub`: 13 properties
-- [x] `@crossboard/hub-node`: WebSocket `HubServer`, `HubStore`, LAN address picking
-- [x] `tools/hub-cli` (`npm run hub`): headless hub with a terminal QR
-- [x] `tools/fake-phone` (`npm run fake-phone`): CLI, JSON scenarios, `arena`
-- [x] Custom agent `rogue-device`: 3 subagent runs (2 parallel), 26 scenarios, 0 vulnerabilities, 2 harness gaps fixed
-- [x] Hooks: `guard-user-data` (**fired**), `spec-task-gate`, `propose-lesson`, `protocol-change-checklist`
-- [x] CI workflow (3 OSes, FC_RUNS=2000, latency artifact). It runs once the repo is pushed to GitHub.
-- [x] **92 tests passing**: local 18 s, CI level 130 s
+- [x] Protocol + hub (13 properties), hub-node, hub CLI, fake phone + arena, `rogue-device` agent (27 scenarios)
+- [x] Phone app: QR pairing, Send clipboard, Send screenshot/photo, Hermes crypto bench. Debug + release APKs build offline.
+- [x] Desktop app (spec `desktop-hub`, tasks 1–7): tray, pairing window with countdown, phones list, hotkeys, picker popup, push mode, paste helper
+- [x] **Verified on device:** pairing over Wi-Fi; text paste via Ctrl+Alt+V (machine time 114 ms warm, 354 ms cold)
+- [x] **96 tests** passing (`npm run verify`)
 
 ## In progress
 - Nothing. Clean checkpoint.
 
 ## Next
-1. Spec `desktop-hub`: Electron tray app, QR pairing window, device list with colours and numbers, pull-mode hotkeys, clipboard write and paste keystroke, push-mode toggle. It reuses `HubServer`.
-2. Phone spike (needs the device): Expo dev build, QR scan, `PhonePeer` running in Hermes, share-sheet target. Measure Hermes crypto time.
-3. Demo replay (`tools/bench`) wired into `spec-task-gate`.
+1. Spec `ai-chip`: local secret filter (with PBT), tesseract OCR for screenshots, classifier on OpenRouter (`google/gemini-2.5-flash-lite`), suggestion chip on the laptop, actions only on click.
+2. `red-team` custom agent + injection eval hook (now there is something to attack).
+3. MCP server + Kiro Power.
+4. Polish: helper warm-up, phone share-sheet target and auto screenshot sync, 2-phone picker demo.
+5. Deferred by the user: native crypto for faster images (2 MB is about 3.5 s on this phone).
 
 ## Known bugs
-- None open.
+- First paste after launch takes 354 ms of machine time (cold helper). Fix: a warm-up request at start.
+- An unpair from the phone is silently lost if the laptop is unreachable.
+- macOS/Linux paste helper not implemented (falls back to "press Ctrl+V").
 
-## Blockers / needs from the user
-- **Android phone(s):** model and Android version (2 phones for the multi-phone demo) and `adb` (platform-tools). This is now the critical path.
-- An OpenRouter API key in `.env` by Day 5.
-- Push the repo to a public GitHub repo so CI runs. I won't create remotes or push without your go-ahead.
-- Optional: `git config core.hooksPath .githooks`.
+## Needs from the user
+- Approve or reject proposed lessons P-001 to P-003 in `.kiro/steering/lessons-proposed.md`.
+- Go-ahead to push to a public GitHub repo (for CI and the submission).
 
-## Decisions pending
-- Demo keyboard layout (AltGr risk for Ctrl+Alt+digit).
-- Kiro IDE version ≥ 1.4.236 (needed for the `updatedInput` redaction hook).
+## Dev notes
+- Run the desktop app with the dev hub (keeps the phone paired):
+  `$env:CROSSBOARD_DATA_DIR='<repo>\.dev-hub'; npx electron .` in `apps/desktop` (after `npx tsc -b apps/desktop`).
+- Android builds need `LongPathsEnabled=1` and CMake 3.31.6 in `android/local.properties` (P-002).
