@@ -183,3 +183,18 @@ This gives a clear story about what leaves the machine, and it structurally limi
 **Verify**
 - Electron renderer mic permissions.
 - Model cold-start time.
+
+## ADR-012: Paste keystroke via one long-lived PowerShell helper (not a native addon)
+**Status:** Accepted (2026-11-28)
+
+**Decision**
+On Windows, the app starts `powershell -File crossboard-paste.ps1` once. The script `Add-Type`s a small C# class that waits for the hotkey modifiers to be released (max 600 ms), force-releases any still down, then sends Ctrl+V through `keybd_event`. The app sends one `paste <id>` line per request.
+
+**Why**
+- `@nut-tree-fork/nut-js` was last published 2025-03, and `@jitsi/robotjs` is a native N-API addon. Both need rebuilding against Electron's ABI on every platform.
+- PowerShell ships with Windows, and the ~1 s startup is paid once at launch.
+- `keybd_event` instead of `SendInput`: SendInput's `INPUT` struct must be 40 bytes on x64, and a wrong P/Invoke layout fails silently.
+
+**Measured:** 114 ms warm, 354 ms on the first paste, excluding the human key-release wait.
+
+**macOS/Linux:** not implemented yet. The app falls back to "Copied. Press Ctrl+V".

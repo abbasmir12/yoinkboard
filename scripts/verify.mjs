@@ -4,7 +4,7 @@
 import { spawnSync } from 'node:child_process';
 
 const steps = [
-  ['typecheck', 'npx', ['tsc', '-b', 'packages/protocol', 'packages/hub', 'packages/hub-node', 'tools/fake-phone', 'tools/hub-cli']],
+  ['typecheck', 'npx', ['tsc', '-b', 'packages/protocol', 'packages/hub', 'packages/hub-node', 'tools/fake-phone', 'tools/hub-cli', 'apps/desktop']],
   ['tests', 'npx', ['vitest', 'run', '--reporter=dot']],
 ];
 

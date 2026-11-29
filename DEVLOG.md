@@ -156,3 +156,27 @@ The image time is almost entirely crypto in JS: SHA-256 plus AEAD account for ab
 | XChaCha20-Poly1305 of 2 MB | 2762 ms | 1784 ms | |
 
 The release build is only about 1.8x faster, and pure-JS crypto in Hermes is still about 11x over budget. **Decision needed (ADR-013 proposed):** run SHA-256 (`MessageDigest`) and ChaCha20-Poly1305 (Conscrypt, API 28+) in Kotlin, keeping HChaCha20 in JS. XChaCha20-Poly1305 is exactly HChaCha20(key, nonce[0..16]) followed by IETF ChaCha20-Poly1305 with nonce `0000 || nonce[16..24]`, so the wire format and the hub side don't change. A property test on Node can prove that composition equals noble's `xchacha20poly1305` byte for byte.
+
+---
+
+## 2026-11-28 (home): Desktop tray app, Wi-Fi pairing, Ctrl+Alt+V paste on the real phone
+
+**What changed** (spec `.kiro/specs/desktop-hub/`, tasks 1–7 done)
+- `apps/desktop` is an Electron 45 tray app. It runs `HubServer` on ports 47800–47809, uses a single-instance lock, and hides to the tray on close.
+- Windows: main window (Phones / Pair a phone / Settings) and a picker popup at the cursor. Renderers use `contextIsolation`, `sandbox`, `nodeIntegration: false` and a CSP with no remote sources.
+- Pure core (`src/core/`): `decidePaste`, `buildViewState`, settings. Properties D1–D4 pass. D3 checks that a sentinel secret placed in slot bytes never appears in any paste action or renderer payload.
+- Paste helper (ADR-012): one long-lived PowerShell process. It waits up to 600 ms for the user to release Ctrl/Alt from the hotkey, then sends Ctrl+V with `keybd_event`.
+- Hotkeys: Ctrl+Alt+V plus Ctrl+Alt+1..9; failed registrations are shown in the window. Push mode is persisted.
+
+**Measured on this laptop** (Windows, real phone over home Wi-Fi, text items)
+| Paste | Hotkey ? clipboard written | Waiting for user to release keys | Hotkey ? Ctrl+V sent (machine time) | Total |
+|---|---|---|---|---|
+| 1st | 2.2 ms | 570 ms | 354 ms | 924 ms |
+| 2nd | 0.7 ms | 190 ms | 114 ms | 304 ms |
+
+The machine part met the 150 ms budget on the second paste, but not on the first (cold PowerShell JIT). Fix later: warm up the helper with a no-op request at start. The release wait is human time and is excluded from the budget by design.
+
+**Surprises**
+1. **Electron 45 clipboard is async and W3C-shaped.** `clipboard.writeImage` no longer exists; `write([new ClipboardItem({'image/png': Blob})])` replaces it. Caught by `tsc`, not at runtime, because we typecheck against the installed `electron.d.ts` (tech steering: "don't trust remembered APIs").
+2. **Phone unpair over a dead link is lost.** The phone's "Unpair" ran while it still pointed at 127.0.0.1 (USB forwarding removed), so the hub never heard it. Re-pairing by QR therefore reported `isNew: false` and **kept number 1**. That's the pinned-number promise working, but the phone UI should warn when an unpair can't reach the laptop.
+3. **The fast-check arrow-return pitfall bit a second time.** Recorded as P-003.

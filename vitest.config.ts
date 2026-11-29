@@ -13,7 +13,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['packages/*/test/**/*.test.ts', 'tools/*/test/**/*.test.ts'],
+    include: ['packages/*/test/**/*.test.ts', 'tools/*/test/**/*.test.ts', 'apps/desktop/test/**/*.test.ts'],
     environment: 'node',
     setupFiles: ['./test-setup.ts'],
     // Property tests scale with FC_RUNS (200 local, 2000 in CI).

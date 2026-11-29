@@ -10,7 +10,8 @@
         "type": "command",
         "command": "node scripts/hooks/guard-user-data.mjs",
         "timeout": 10
-      }
+      },
+      "enabled": true
     }
   ]
 }

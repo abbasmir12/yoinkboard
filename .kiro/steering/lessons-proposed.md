@@ -24,3 +24,9 @@ Written by the "Propose lesson from failure" hook after a spec task. **Not activ
   - Wrong assumption: the repo path is short enough. CMake object paths embed the absolute node_modules path and reached 334 chars, over Windows MAX_PATH (260); a `subst` drive doesn't help because node_modules resolves to the real path.
   - Proposed rule: On Windows, building the Android app requires `LongPathsEnabled=1` and CMake >= 3.31 (ninja >= 1.12) via `cmake.dir` in `android/local.properties`.
   - Target file: tech.md (Commands) and README
+
+- **P-003** (2026-11-28, task: desktop-hub/2.3; also hit on 2026-11-27 in bytes.prop.test)
+  - Failure: a fast-check property failed after 1 run with "Property failed by returning false" even though the assertion held.
+  - Wrong assumption: `fc.property(arb, (x) => expect(...).toBe(...))` is fine. A concise arrow returns the value of `expect(...)`; fast-check treats a returned non-`true`/`undefined` value as a failed property.
+  - Proposed rule: in fast-check properties, always use a block body `(x) => { expect(...); }` and never return the result of `expect`.
+  - Target file: tech.md (Tests)

@@ -1,21 +1,21 @@
 # Implementation Plan: Desktop Hub
 
-- [ ] 1. Scaffold `apps/desktop` (Electron 45, TS main, CJS preload, static renderer); `npm run desktop`
+- [x] 1. Scaffold `apps/desktop` (Electron 45, TS main, CJS preload, static renderer); `npm run desktop`
   - _Requirements: 1.1, 6.3, 6.4_
-- [ ] 2. Pure core
-  - [ ] 2.1 `decidePaste` + `PasteAction`
-  - [ ] 2.2 `settings.ts` (zod, defaults, corrupt → defaults)
-  - [ ]* 2.3 Properties D1, D2, D3, D4
+- [x] 2. Pure core
+  - [x] 2.1 `decidePaste` + `PasteAction`
+  - [x] 2.2 `settings.ts` (zod, defaults, corrupt → defaults)
+  - [x]* 2.3 Properties D1, D2, D3, D4
   - _Requirements: 4.3, 5.2, 6.2, 7.1_
-- [ ] 3. Paste helper (Windows SendInput with modifier release; macOS/Linux best effort; dry-run)
-  - [ ] 3.1 Implementation + restart-once + fallback notice
-  - [ ] 3.2 Measure hotkey → keystroke p50/p95 on this laptop
+- [x] 3. Paste helper (Windows SendInput with modifier release; macOS/Linux best effort; dry-run)
+  - [x] 3.1 Implementation + restart-once + fallback notice
+  - [x] 3.2 Measure hotkey → keystroke p50/p95 on this laptop
   - _Requirements: 4.4–4.6, 7.2_
-- [ ] 4. Main process: HubServer with port fallback, userData store, tray, single instance, quit cleanup
+- [x] 4. Main process: HubServer with port fallback, userData store, tray, single instance, quit cleanup
   - _Requirements: 1.1–1.5_
-- [ ] 5. Hotkeys: registration report, wiring to decidePaste, clipboard write, push mode
+- [x] 5. Hotkeys: registration report, wiring to decidePaste, clipboard write, push mode
   - _Requirements: 4.1–4.3, 4.7, 5.1–5.3_
-- [ ] 6. Windows: pairing (QR, countdown, no auto-refresh, no-LAN message), devices (live list, unpair, hotkey failures), picker popup
+- [x] 6. Windows: pairing (QR, countdown, no auto-refresh, no-LAN message), devices (live list, unpair, hotkey failures), picker popup
   - _Requirements: 2.1–2.4, 3.1–3.3, 4.3_
-- [ ] 7. End-to-end check with the fake phone and the real phone: pair, send, Ctrl+Alt+V into Notepad
+- [x] 7. End-to-end check with the fake phone and the real phone: pair, send, Ctrl+Alt+V into Notepad
 - [ ] 8. Checkpoint: `npm run verify`; update STATUS, DEVLOG, KIRO_USAGE, README

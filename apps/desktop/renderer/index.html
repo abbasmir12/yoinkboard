@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:;" />
+  <title>Crossboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">C</div>
+    <div>
+      <h1 id="hub-name">Crossboard</h1>
+      <div class="sub" id="hub-sub">Starting…</div>
+    </div>
+  </header>
+  <nav>
+    <button data-tab="devices" class="active">Phones</button>
+    <button data-tab="pair">Pair a phone</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <main>
+    <div id="banners"></div>
+
+    <section id="tab-devices">
+      <div id="devices"></div>
+      <div class="howto">
+        <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> pastes the latest item. With several phones, pick one with <kbd>1</kbd>–<kbd>9</kbd>.<br />
+        <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>1</kbd>…<kbd>9</kbd> pastes straight from that phone.<br />
+        Nothing touches your clipboard until you press a hotkey.
+      </div>
+    </section>
+
+    <section id="tab-pair" class="hidden">
+      <div class="pair" id="pair"></div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="row">
+        <div>
+          <div class="label">Push mode</div>
+          <div class="desc">Copy every incoming item to the clipboard automatically. Off = only when you press a hotkey.</div>
+        </div>
+        <button class="switch" id="push" aria-label="Push mode"></button>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label">What leaves this laptop</div>
+          <div class="desc">Nothing. Phone ↔ laptop traffic stays on your Wi-Fi, end-to-end encrypted. Item contents are never written to logs.</div>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label">Paste helper</div>
+          <div class="desc" id="helper">…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
