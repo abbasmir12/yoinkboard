@@ -7,59 +7,60 @@
   <link rel="stylesheet" href="assistant.css" />
 </head>
 <body class="assistant">
-  <div class="as-card" id="card">
-    <div class="as-glow"></div>
+  <div class="as" id="card">
     <header class="as-head">
-      <span class="as-badge" id="badge">1</span>
+      <span class="tag sm" id="tag">1</span>
       <div class="as-titles">
-        <div class="as-title" id="title">New screenshot</div>
-        <div class="as-sub" id="sub">Infinix · 302 KB · just now</div>
+        <div class="as-title"><span id="kindIcon"></span><span id="title">Screenshot</span></div>
+        <div class="as-sub" id="sub">Infinix · 302 KB</div>
       </div>
-      <button class="as-icon" id="mute" title="Voice on/off" aria-label="Voice on/off">🔊</button>
-      <button class="as-icon" id="close" title="Close (item stays on Ctrl+Alt+V)" aria-label="Close">✕</button>
+      <button class="btn-icon" id="mute" title="Voice on/off" aria-label="Voice on/off"></button>
+      <button class="btn-icon" id="close" title="Close · stays on Ctrl+Alt+V" aria-label="Close"><i data-icon="x" data-size="16"></i></button>
     </header>
 
-    <div class="as-banner hidden" id="banner"></div>
+    <div class="as-banner hidden" id="banner"><i data-icon="image" data-size="14"></i><span id="bannerText"></span></div>
+
     <div class="as-preview" id="preview"></div>
 
     <section class="as-stage" id="stage">
       <div class="as-ask" id="ask">
-        <div class="as-eq" id="eq"><i></i><i></i><i></i><i></i></div>
+        <span class="as-speaking" id="speaking"><i></i><i></i><i></i></span>
         <div class="as-question" id="question">Want me to look at it?</div>
       </div>
 
       <div class="as-listen hidden" id="listen">
-        <div class="as-orb-wrap">
-          <svg class="as-ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="29"></circle><circle class="fg" id="ring" cx="32" cy="32" r="29"></circle></svg>
-          <div class="as-orb" id="orb">🎙</div>
+        <div class="as-listen-top">
+          <span class="as-live"><i data-icon="mic" data-size="14"></i>Listening</span>
+          <span class="as-count" id="count">8s</span>
         </div>
-        <div>
-          <div class="as-listen-title" id="listenTitle">Listening…</div>
-          <div class="as-listen-hint">Say <b>"yes, summarize it"</b>, <b>"what does this error mean?"</b> or <b>"not now"</b></div>
-        </div>
+        <div class="as-wave" id="wave"></div>
+        <div class="as-hint">Try <b>“yes, summarize it”</b>, <b>“what does this error mean?”</b> or <b>“not now”</b></div>
+        <div class="as-progress"><i id="progress"></i></div>
       </div>
 
       <div class="as-you hidden" id="you"></div>
-      <div class="as-think hidden" id="think"><span></span><span></span><span></span><em id="thinkText">Thinking…</em></div>
-      <div class="as-blocked hidden" id="blocked"></div>
-      <div class="as-error hidden" id="error"></div>
+      <div class="as-status hidden" id="think"><span class="as-spin"></span><span id="thinkText">Thinking</span></div>
+      <div class="as-note hidden" id="blocked"><i data-icon="lock" data-size="16"></i><span id="blockedText"></span></div>
+      <div class="as-note err hidden" id="error"><i data-icon="alert" data-size="16"></i><span id="errorText"></span></div>
     </section>
 
     <div class="as-chat hidden" id="chat"></div>
 
     <footer class="as-actions" id="actions">
-      <button class="as-primary" id="analyze">✨ Analyze</button>
-      <button class="as-ghost" id="mic">🎙 Speak</button>
-      <button class="as-ghost" id="later">Not now</button>
+      <button class="btn-primary grow" id="analyze"><i data-icon="sparkle" data-size="16"></i>Analyze</button>
+      <button class="btn-secondary" id="mic" title="Speak"><i data-icon="mic" data-size="16"></i>Speak</button>
+      <button class="btn-ghost" id="later">Not now</button>
     </footer>
 
     <form class="as-input hidden" id="inputRow">
       <input id="input" placeholder="Ask a follow-up…" autocomplete="off" maxlength="1000" />
-      <button type="button" class="as-icon" id="mic2" title="Speak">🎙</button>
-      <button type="submit" class="as-send" id="sendBtn" title="Send">➤</button>
+      <button type="button" class="btn-icon" id="mic2" title="Speak" aria-label="Speak"><i data-icon="mic" data-size="16"></i></button>
+      <button type="submit" class="as-send" title="Send" aria-label="Send"><i data-icon="send" data-size="16"></i></button>
     </form>
-    <div class="as-foot" id="foot">Ctrl+Alt+V pastes it anytime · nothing is sent unless you say so</div>
+
+    <div class="as-foot" id="foot"><i data-icon="shield" data-size="12"></i>Nothing leaves this laptop unless you say so</div>
   </div>
+  <script src="icons.js"></script>
   <script src="assistant.js"></script>
 </body>
 </html>

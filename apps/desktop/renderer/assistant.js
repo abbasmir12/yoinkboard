@@ -3,12 +3,12 @@
 const cb = window.crossboard;
 const A = cb.assistant;
 const $ = (id) => document.getElementById(id);
+const ic = (n, s = 16) => window.icon(n, s);
 const card = $('card');
 
 let voice = true;
 let state = 'idle';
-let current = null; // { device, item, question }
-let aiMsg = null; // element receiving streamed text
+let aiBody = null; // element receiving streamed text
 let aiText = '';
 let rec = null; // active recorder
 
@@ -23,7 +23,7 @@ function md(src) {
     blocks.push(`<pre><code>${code.replace(/\n$/, '')}</code></pre>`);
     return `\u0000${blocks.length - 1}\u0000`;
   });
-  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/^#{1,4}\s+(.+)$/gm, '<b>$1</b>');
   const out = [];
   for (const para of s.split(/\n{2,}/)) {
     const lines = para.split('\n');
@@ -34,46 +34,66 @@ function md(src) {
   return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[Number(i)]);
 }
 
+function setMuteIcon() {
+  $('mute').replaceChildren(ic(voice ? 'volume' : 'volumeOff'));
+  $('mute').title = voice ? 'Voice on' : 'Voice off';
+}
+
 // ---- layout -------------------------------------------------------------------------------
-new ResizeObserver(() => A.resize(card.getBoundingClientRect().height + 16)).observe(card);
+new ResizeObserver(() => A.resize(card.getBoundingClientRect().height + 20)).observe(card);
 card.addEventListener('mouseenter', () => A.hover(true));
 card.addEventListener('mouseleave', () => A.hover(false));
+
+// Waveform: 28 bars fed by a rolling level history.
+const BARS = 28;
+const wave = $('wave');
+for (let i = 0; i < BARS; i++) wave.append(document.createElement('i'));
+const levels = new Array(BARS).fill(0);
+function pushLevel(l) {
+  levels.shift();
+  levels.push(l);
+  const bars = wave.children;
+  for (let i = 0; i < BARS; i++) bars[i].style.height = `${3 + Math.round(levels[i] * 31)}px`;
+  wave.classList.toggle('voice', l > 0.08);
+}
 
 // ---- speech out -----------------------------------------------------------------------------
 let voicePick = null;
 function pickVoice() {
   const vs = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'));
-  return vs.find((v) => /natural|neural/i.test(v.name) && /aria|jenny|ava|emma|guy/i.test(v.name)) || vs.find((v) => /aria|jenny|zira|hazel|susan/i.test(v.name)) || vs[0] || null;
+  return vs.find((v) => /natural|neural/i.test(v.name) && /aria|jenny|ava|emma|guy|andrew/i.test(v.name)) || vs.find((v) => /aria|jenny|zira|hazel|susan/i.test(v.name)) || vs[0] || null;
 }
 speechSynthesis.onvoiceschanged = () => (voicePick = pickVoice());
 
-function say(text) {
+function say(text, force = false) {
   return new Promise((resolve) => {
-    if (!voice || !text) return resolve();
+    if ((!voice && !force) || !text) return resolve();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     voicePick ??= pickVoice();
     if (voicePick) u.voice = voicePick;
-    u.rate = 1.05;
-    u.pitch = 1.0;
-    $('eq').classList.add('on');
+    u.rate = 1.04;
+    $('speaking').classList.add('on');
+    let finished = false;
     const done = () => {
-      $('eq').classList.remove('on');
+      if (finished) return;
+      finished = true;
+      $('speaking').classList.remove('on');
       resolve();
     };
     u.onend = done;
     u.onerror = done;
-    setTimeout(done, 6000); // never hang the flow on a stuck voice
+    setTimeout(done, Math.max(4000, text.length * 90)); // never hang the flow on a stuck voice
     speechSynthesis.speak(u);
   });
 }
 
 // ---- speech in: energy VAD ------------------------------------------------------------------
 /**
- * Records until 1.2 s of silence after speech, 15 s max, or 8 s without any speech.
+ * Records until 1.2 s of silence after speech, 15 s max, or `noSpeechMs` without any speech.
  * Resolves with Float32Array (16 kHz mono) or null when nobody spoke.
  */
-async function listen({ noSpeechMs = 8000, onLevel = () => {}, onProgress = () => {} } = {}) {
+async function listen({ noSpeechMs = 8000, onLevel = () => {}, onTick = () => {} } = {}) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
   const ctx = new AudioContext({ sampleRate: 16000 });
   const src = ctx.createMediaStreamSource(stream);
@@ -107,7 +127,7 @@ async function listen({ noSpeechMs = 8000, onLevel = () => {}, onProgress = () =
       for (let i = 0; i < x.length; i++) sum += x[i] * x[i];
       const rms = Math.sqrt(sum / x.length);
       const now = performance.now() - t0;
-      onLevel(Math.min(1, rms * 12));
+      onLevel(Math.min(1, rms * 14));
       if (calib < 5) {
         floor = (floor * calib + rms) / (calib + 1);
         calib++;
@@ -117,7 +137,7 @@ async function listen({ noSpeechMs = 8000, onLevel = () => {}, onProgress = () =
       if (!speaking) {
         pre.push(copy);
         if (pre.length > 5) pre.shift(); // ~320 ms pre-roll
-        onProgress(Math.min(1, now / noSpeechMs));
+        onTick(1 - Math.min(1, now / noSpeechMs), Math.ceil((noSpeechMs - now) / 1000), false);
         if (rms > threshold && calib >= 5) {
           speaking = true;
           lastVoice = now;
@@ -127,7 +147,7 @@ async function listen({ noSpeechMs = 8000, onLevel = () => {}, onProgress = () =
       }
       chunks.push(copy);
       if (rms > threshold) lastVoice = now;
-      onProgress(Math.min(1, (now - lastVoice) / 1200));
+      onTick(1 - Math.min(1, (now - lastVoice) / 1200), null, true);
       if (now - lastVoice > 1200 || now > 15000) finish(concat(chunks));
     };
     src.connect(proc);
@@ -145,30 +165,32 @@ function concat(chunks) {
   return out;
 }
 
-const RING = 182.2;
 async function runListening() {
   if (rec) return;
   show('ask', false);
   show('listen', true);
-  $('listenTitle').textContent = 'Listening…';
+  levels.fill(0);
   try {
     const pcm = await listen({
-      onLevel: (l) => $('orb').style.setProperty('--lvl', l.toFixed(3)),
-      onProgress: (p) => ($('ring').style.strokeDashoffset = String(RING * p)),
+      onLevel: pushLevel,
+      onTick: (p, secs, hearing) => {
+        $('progress').style.transform = `scaleX(${p.toFixed(3)})`;
+        $('count').textContent = hearing ? 'hearing you' : `${secs}s`;
+      },
     });
     show('listen', false);
     if (!pcm) {
       show('ask', true);
-      $('question').textContent = 'No worries. Tap Analyze or Speak when you want.';
+      $('question').textContent = 'No problem. Tap Analyze or Speak when you want.';
       await A.noSpeech();
       return;
     }
-    thinking('Transcribing…');
+    status('Transcribing');
     await A.audio(pcm);
   } catch (e) {
     show('listen', false);
     show('ask', true);
-    error(`Microphone unavailable: ${String(e?.message ?? e).slice(0, 80)}. Check Windows Settings → Privacy → Microphone.`);
+    error(`Microphone unavailable. Check Settings → Privacy & security → Microphone. (${String(e?.message ?? e).slice(0, 60)})`);
     await A.noSpeech();
   }
 }
@@ -181,7 +203,7 @@ async function chatMic() {
     const pcm = await listen({ noSpeechMs: 6000 });
     btn.classList.remove('rec');
     if (pcm) {
-      thinking('Transcribing…');
+      status('Transcribing');
       await A.audio(pcm);
     }
   } catch {
@@ -190,26 +212,30 @@ async function chatMic() {
 }
 
 // ---- rendering --------------------------------------------------------------------------------
-function thinking(text) {
+function status(text) {
   show('think', !!text);
   if (text) $('thinkText').textContent = text;
 }
 function error(text) {
-  $('error').textContent = text;
+  $('errorText').textContent = text;
   show('error', true);
 }
 
 function open(p) {
-  current = p;
   voice = p.voice;
   state = 'prompting';
-  aiMsg = null;
+  aiBody = null;
   card.classList.remove('out', 'compact');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = '';
   card.style.setProperty('--c', p.device.colour);
-  $('badge').textContent = p.device.number;
-  $('title').textContent = p.item.kind === 'image' ? 'New screenshot' : 'New copied text';
-  $('sub').textContent = `${p.device.name} · ${fmtBytes(p.item.size)} · ${p.item.source === 'auto' ? 'copied' : p.item.source}`;
-  $('mute').textContent = voice ? '🔊' : '🔇';
+  $('tag').textContent = p.device.number;
+  $('tag').style.setProperty('--c', p.device.colour);
+  $('kindIcon').replaceChildren(ic(p.item.kind === 'image' ? 'image' : 'text', 15));
+  $('title').textContent = p.item.kind === 'image' ? 'Screenshot' : 'Copied text';
+  $('sub').textContent = `${p.device.name} · ${fmtBytes(p.item.size)}`;
+  setMuteIcon();
   const pv = $('preview');
   pv.replaceChildren();
   if (p.item.kind === 'image' && p.item.preview) {
@@ -228,7 +254,7 @@ function open(p) {
   show('ask', true);
   show('actions', true);
   show('foot', true);
-  $('question').textContent = p.aiReady ? p.question : 'AI is off (no API key). The item is ready on Ctrl+Alt+V.';
+  $('question').textContent = p.aiReady ? p.question : 'AI is off (no API key). It is ready on Ctrl+Alt+V.';
   $('analyze').disabled = !p.aiReady;
   if (voice && p.aiReady) {
     say(p.question).then(() => {
@@ -241,43 +267,51 @@ function startAnswer() {
   show('actions', false);
   show('ask', false);
   show('you', false);
-  thinking('');
+  status('');
   card.classList.add('compact');
   show('chat', true);
   show('inputRow', true);
   show('foot', false);
   aiText = '';
-  aiMsg = document.createElement('div');
-  aiMsg.className = 'msg-ai streaming';
-  aiMsg.innerHTML = '<p>…</p>';
-  $('chat').append(aiMsg);
+  const msg = document.createElement('div');
+  msg.className = 'msg-ai';
+  const who = document.createElement('div');
+  who.className = 'who';
+  who.append(ic('sparkle', 13), 'Crossboard');
+  aiBody = document.createElement('div');
+  aiBody.className = 'body streaming';
+  const sk = document.createElement('div');
+  sk.className = 'skeleton';
+  sk.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  aiBody.append(sk);
+  msg.append(who, aiBody);
+  $('chat').append(msg);
+}
+
+function toolButton(iconName, label, onClick) {
+  const b = document.createElement('button');
+  const set = (n, l) => b.replaceChildren(ic(n, 14), l);
+  set(iconName, label);
+  b.onclick = () => onClick(set);
+  return b;
 }
 
 function endAnswer() {
-  if (!aiMsg) return;
-  aiMsg.classList.remove('streaming');
+  if (!aiBody) return;
+  aiBody.classList.remove('streaming');
+  const text = aiText;
   const tools = document.createElement('div');
   tools.className = 'msg-tools';
-  const copy = document.createElement('button');
-  copy.textContent = '📋 Copy';
-  const text = aiText;
-  copy.onclick = async () => {
-    await navigator.clipboard.writeText(text); // only on click (ai-pipeline steering)
-    copy.textContent = '✓ Copied';
-    setTimeout(() => (copy.textContent = '📋 Copy'), 1500);
-  };
-  const speak = document.createElement('button');
-  speak.textContent = '🔊 Read aloud';
-  speak.onclick = () => {
-    const v = voice;
-    voice = true;
-    say(text.replace(/[`*#>]/g, '').slice(0, 1200));
-    voice = v;
-  };
-  tools.append(copy, speak);
-  aiMsg.append(tools);
-  aiMsg = null;
-  $('input').focus();
+  tools.append(
+    toolButton('copy', 'Copy', async (set) => {
+      await navigator.clipboard.writeText(text); // only on click (ai-pipeline steering)
+      set('check', 'Copied');
+      setTimeout(() => set('copy', 'Copy'), 1500);
+    }),
+    toolButton('volume', 'Read aloud', () => say(text.replace(/[`*#>]/g, '').slice(0, 1200), true)),
+  );
+  aiBody.parentElement.append(tools);
+  aiBody = null;
 }
 
 function addUser(text) {
@@ -285,6 +319,7 @@ function addUser(text) {
   d.className = 'msg-user';
   d.textContent = text;
   $('chat').append(d);
+  $('chat').scrollTop = $('chat').scrollHeight;
 }
 
 cb.on('assistant', async (m) => {
@@ -295,19 +330,18 @@ cb.on('assistant', async (m) => {
     case 'state':
       state = m.state;
       if (m.state === 'listening' && !rec) void runListening();
-      if (m.state === 'deciding') thinking('Understanding…');
-      if (m.state === 'gating') thinking('Checking for private info…');
+      if (m.state === 'deciding') status('Understanding');
+      if (m.state === 'gating') status('Checking for private info');
       break;
     case 'transcript':
-      thinking('');
+      status('');
       if (m.text && state !== 'chatting' && state !== 'answering') {
-        $('you').textContent = `“${m.text}”`;
+        $('you').textContent = m.text;
         show('you', true);
       }
       break;
     case 'decision':
-      thinking('');
-      if (m.decision === 'analyze') thinking('Analyzing…');
+      status(m.decision === 'analyze' ? 'Analyzing' : '');
       break;
     case 'say':
       await say(m.text);
@@ -323,19 +357,18 @@ cb.on('assistant', async (m) => {
       $('question').textContent = m.text;
       break;
     case 'blocked':
-      thinking('');
-      $('blocked').textContent = m.reason;
+      status('');
+      $('blockedText').textContent = m.reason;
       show('blocked', true);
       show('actions', false);
       break;
     case 'answerStart':
-      if (aiMsg) break;
-      startAnswer();
+      if (!aiBody) startAnswer();
       break;
     case 'delta':
-      if (!aiMsg) startAnswer();
+      if (!aiBody) startAnswer();
       aiText += m.text;
-      aiMsg.innerHTML = md(aiText);
+      aiBody.innerHTML = md(aiText);
       $('chat').scrollTop = $('chat').scrollHeight;
       break;
     case 'answerEnd':
@@ -345,11 +378,11 @@ cb.on('assistant', async (m) => {
       addUser(m.text);
       break;
     case 'error':
-      thinking('');
+      status('');
       error(m.text);
       break;
     case 'banner':
-      $('banner').textContent = `${m.text} · press Ctrl+Alt+V to paste it`;
+      $('bannerText').textContent = `${m.text} · Ctrl+Alt+V to paste`;
       show('banner', true);
       break;
     case 'close':
@@ -365,7 +398,7 @@ cb.on('assistant', async (m) => {
 $('analyze').onclick = () => {
   speechSynthesis.cancel();
   rec?.stop();
-  thinking('Checking for private info…');
+  status('Checking for private info');
   A.analyze();
 };
 $('later').onclick = () => A.dismiss();
@@ -378,7 +411,7 @@ $('mic2').onclick = () => void chatMic();
 $('mute').onclick = () => {
   voice = !voice;
   if (!voice) speechSynthesis.cancel();
-  $('mute').textContent = voice ? '🔊' : '🔇';
+  setMuteIcon();
   cb.setSetting('voice', voice);
 };
 $('inputRow').onsubmit = (e) => {
@@ -391,3 +424,4 @@ $('inputRow').onsubmit = (e) => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') A.dismiss();
 });
+setMuteIcon();

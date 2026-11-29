@@ -16,6 +16,7 @@ import { aiConfigFromEnv, type AiConfig } from '@crossboard/ai';
 import { Assistant } from './assistant.js';
 import { loadEnvFile } from './env.js';
 import { MlWorker } from './ml.js';
+import { runSnapshots } from './snapshot.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(here, '..');
@@ -41,7 +42,7 @@ const repoRoot = join(appRoot, '..', '..');
 
 const log = (o: object) => console.log(JSON.stringify({ t: Date.now(), ...o }));
 
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!process.env.CROSSBOARD_UI_SNAPSHOT && !app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => showMain());
 
 // --------------------------------------------------------------------------------------------
@@ -308,6 +309,7 @@ app.on('window-all-closed', () => {
 });
 
 app.whenReady().then(async () => {
+  if (process.env.CROSSBOARD_UI_SNAPSHOT) return runSnapshots(process.env.CROSSBOARD_UI_SNAPSHOT, appRoot);
   settingsFile = join(app.getPath('userData'), 'settings.json');
   settings = parseSettings(existsSync(settingsFile) ? readFileSync(settingsFile, 'utf8') : null);
   helper = new PasteHelper(app.getPath('temp'), process.env.CROSSBOARD_PASTE_DRY_RUN === '1');
