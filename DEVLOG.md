@@ -118,3 +118,31 @@ A hook `matcher` containing `|` is treated as a regex against tool IDs only, so 
 3. **`FakePhone.connect` leaked listeners.** It cleaned up its one-shot listener by function name, which never matched. It now removes itself directly.
 
 **Kiro features involved:** custom agent (tools + permissions + resources), subagents (sequential and parallel), PreToolUse hook firing, PostFileSave agent hook, CI as the place where human edits get the same gate.
+
+---
+
+## 2026-11-28: First real-device run (Infinix X670, Android 13)
+
+**What worked**
+- Paired the real phone by QR scan and synced a 1.98 MB JPEG and a 220-byte text to the hub, both stored byte-identical and both shown as metadata-only hub events. Reconnecting kept device number 1 (pinned-number promise).
+- Transport for this test: USB, with `adb reverse tcp:47800`. The café Wi-Fi isolates clients, and the phone could not even ping the laptop (`Network is unreachable`).
+
+**Measured on device** (Hermes, **debug** build, Metro-served JS)
+| Metric | Value | Budget |
+|---|---|---|
+| Text send ? ack | 56 ms | < 1000 ms |
+| 1.9 MB image send ? ack | 6441 ms | < 1500 ms (MISSED) |
+| Handshake p50 | 255 ms | n/a (Node: 9 ms) |
+| 2 MB plan + encrypt p50 | 6127 ms | < 300 ms (MISSED) |
+| SHA-256 of 2 MB | 3410 ms | |
+| XChaCha20-Poly1305 of 2 MB | 2762 ms | |
+
+The image time is almost entirely crypto in JS: SHA-256 plus AEAD account for about 6.2 s of the 6.4 s. Debug Hermes runs without bytecode optimisation, so the next step is to measure a **release** build before deciding on a fix. Candidate fixes, if release is still slow: hash and encrypt in Kotlin through a small native module (the wire format stays the same), or pipeline the chunks so the send overlaps encryption.
+
+**What failed, and the fixes**
+1. **Windows path limit broke the native build twice.** CMake object paths reached 334 characters. A `subst X:` drive only moved the failure, then broke codegen with "different roots". Fix: `LongPathsEnabled=1` (the user ran it as admin) plus CMake 3.31.6 / ninja 1.12 via `cmake.dir`, building from the real path. Recorded as P-002.
+2. **"Allow camera" did nothing.** `expo-image-picker` `cameraPermission: false` writes `tools:node="remove"` for CAMERA, which strips it app-wide. Recorded as P-001.
+3. **Release build can't run offline.** `androidx.browser:1.6.0` is only on the release classpath, so it wasn't cached by the debug build. It's being fetched while still online.
+4. **Dev-loop friction.** Pairing tokens expire in 2 minutes while the first JS bundle takes about 60 s to load. Restarting the hub left an orphaned process holding the port. Fix for next time: open the scanner **before** issuing the QR, and kill stray hub processes before restarting.
+
+**Kiro features involved:** `android-platform-truths` steering (screenshot path rule promoted to [device]); the lessons pipeline (P-001, P-002 proposed for approval); the latency budget made the image miss visible instead of letting it pass as "works".

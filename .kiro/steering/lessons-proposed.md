@@ -13,4 +13,14 @@ Written by the "Propose lesson from failure" hook after a spec task. **Not activ
   - Target file: lessons.md | android-platform-truths.md | protocol-contract.md | ...
 -->
 
-_None yet._
+- **P-001** (2026-11-28, task: phone app / first device run)
+  - Failure: "Allow camera" did nothing on the Infinix X670; the APK had no CAMERA permission, so Android had nothing to prompt for.
+  - Wrong assumption: `"cameraPermission": false` in the `expo-image-picker` plugin only disables image-picker's camera feature. It actually writes `<uses-permission android.permission.CAMERA tools:node="remove"/>`, which strips CAMERA for the whole app, including `expo-camera`.
+  - Proposed rule: After changing permissions or config plugins in app.json, run `npx expo prebuild` and check the generated AndroidManifest for `tools:node="remove"` before building; never set a plugin's permission option to `false` when another module needs that permission.
+  - Target file: android-platform-truths.md (Expo specifics)
+
+- **P-002** (2026-11-28, task: first Android build)
+  - Failure: Gradle native (CMake/ninja) build failed twice with `mkdir/Stat ... No such file or directory`.
+  - Wrong assumption: the repo path is short enough. CMake object paths embed the absolute node_modules path and reached 334 chars, over Windows MAX_PATH (260); a `subst` drive doesn't help because node_modules resolves to the real path.
+  - Proposed rule: On Windows, building the Android app requires `LongPathsEnabled=1` and CMake >= 3.31 (ninja >= 1.12) via `cmake.dir` in `android/local.properties`.
+  - Target file: tech.md (Commands) and README

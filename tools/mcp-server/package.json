@@ -1,0 +1,1 @@
+{"name":"@crossboard/mcp-server","version":"0.1.0","private":true,"license":"MIT","type":"module","dependencies":{"@crossboard/hub":"^0.1.0","@crossboard/hub-node":"^0.1.0","@crossboard/protocol":"^0.1.0","@modelcontextprotocol/sdk":"^1.32.2","zod":"^4.6.7"}}

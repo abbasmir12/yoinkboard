@@ -37,5 +37,24 @@ export async function runCryptoBench(): Promise<Record<string, number | string>>
     p.value.chunks.forEach((c, index) => tx.seal(encodeMessage({ type: 'item.chunk', itemId: p.value.offer.itemId, index }, c)));
     enc.push(performance.now() - t0);
   }
-  return { runtime: 'hermes', handshake_ms_p50: +median(hs).toFixed(1), encrypt_2MB_ms_p50: +median(enc).toFixed(0) };
+  // Breakdown: where does the time go?
+  const { sha256 } = await import('@noble/hashes/sha2.js');
+  const { xchacha20poly1305 } = await import('@noble/ciphers/chacha.js');
+  let t0 = performance.now();
+  sha256(img);
+  const shaMs = performance.now() - t0;
+  const key = randomBytes(32);
+  const nonce = randomBytes(24);
+  const chunk = img.subarray(0, 65536);
+  t0 = performance.now();
+  for (let i = 0; i < 32; i++) xchacha20poly1305(key, nonce).encrypt(chunk);
+  const aeadMs = performance.now() - t0;
+  const dev = (globalThis as { __DEV__?: boolean }).__DEV__ === true;
+  return {
+    runtime: dev ? 'hermes-debug' : 'hermes-release',
+    handshake_ms_p50: +median(hs).toFixed(1),
+    encrypt_2MB_ms_p50: +median(enc).toFixed(0),
+    sha256_2MB_ms: +shaMs.toFixed(0),
+    aead_2MB_ms: +aeadMs.toFixed(0),
+  };
 }

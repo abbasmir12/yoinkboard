@@ -14,3 +14,6 @@ bench/*.local.jsonl
 .dev-hub*.txt
 .fake-phones/
 .DS_Store
+
+# downloaded local models (scripts/prefetch-models.mjs)
+.cache/
