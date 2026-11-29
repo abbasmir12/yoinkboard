@@ -1,2 +1,0 @@
-dev.crossboard.nativebridge
-style Crossboard_Invisible

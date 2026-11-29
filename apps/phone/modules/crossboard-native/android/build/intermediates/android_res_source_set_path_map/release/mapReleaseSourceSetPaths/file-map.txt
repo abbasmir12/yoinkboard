@@ -1,9 +1,0 @@
-dev.crossboard.nativebridge.crossboard-native-pngs-0 D:\hackathonwork\kiroween2026\apps\phone\modules\crossboard-native\android\build\generated\res\pngs\release
-dev.crossboard.nativebridge.crossboard-native-updated_navigation_xml-1 D:\hackathonwork\kiroween2026\apps\phone\modules\crossboard-native\android\build\generated\updated_navigation_xml\release
-dev.crossboard.nativebridge.crossboard-native-mergeReleaseResources-2 D:\hackathonwork\kiroween2026\apps\phone\modules\crossboard-native\android\build\intermediates\incremental\release\mergeReleaseResources\merged.dir
-dev.crossboard.nativebridge.crossboard-native-mergeReleaseResources-3 D:\hackathonwork\kiroween2026\apps\phone\modules\crossboard-native\android\build\intermediates\incremental\release\mergeReleaseResources\stripped.dir
-dev.crossboard.nativebridge.crossboard-native-release-4 D:\hackathonwork\kiroween2026\apps\phone\modules\crossboard-native\android\build\intermediates\merged_res\release\mergeReleaseResources
-dev.crossboard.nativebridge.crossboard-native-release-5 D:\hackathonwork\kiroween2026\apps\phone\modules\crossboard-native\android\build\intermediates\packaged_res\release\packageReleaseResources
-dev.crossboard.nativebridge.crossboard-native-main-6 D:\hackathonwork\kiroween2026\apps\phone\modules\crossboard-native\android\src\main\res
-dev.crossboard.nativebridge.crossboard-native-release-7 D:\hackathonwork\kiroween2026\apps\phone\modules\crossboard-native\android\src\release\res
-gradleHome-0 C:\Users\mir33\.gradle

@@ -17,3 +17,7 @@ bench/*.local.jsonl
 
 # downloaded local models (scripts/prefetch-models.mjs)
 .cache/
+
+# native build output
+apps/phone/modules/*/android/build/
+apps/phone/modules/*/android/.cxx/
