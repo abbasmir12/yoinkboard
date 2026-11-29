@@ -14,7 +14,11 @@ const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (k === 'class') e.className = v;
-    else if (k === 'style') e.setAttribute('style', v);
+    // CSP (style-src 'self') blocks style attributes, but CSSOM property writes are allowed.
+    else if (k === 'style') for (const decl of String(v).split(';')) {
+      const i = decl.indexOf(':');
+      if (i > 0) e.style.setProperty(decl.slice(0, i).trim(), decl.slice(i + 1).trim());
+    }
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
   }
