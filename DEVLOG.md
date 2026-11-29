@@ -146,3 +146,13 @@ The image time is almost entirely crypto in JS: SHA-256 plus AEAD account for ab
 4. **Dev-loop friction.** Pairing tokens expire in 2 minutes while the first JS bundle takes about 60 s to load. Restarting the hub left an orphaned process holding the port. Fix for next time: open the scanner **before** issuing the QR, and kill stray hub processes before restarting.
 
 **Kiro features involved:** `android-platform-truths` steering (screenshot path rule promoted to [device]); the lessons pipeline (P-001, P-002 proposed for approval); the latency budget made the image miss visible instead of letting it pass as "works".
+
+**Release build numbers** (Hermes release, `app-release.apk` 39.3 MB, same phone)
+| Metric | Debug | Release | Budget |
+|---|---|---|---|
+| Handshake p50 | 255 ms | 268 ms | n/a |
+| 2 MB plan + encrypt p50 | 6127 ms | **3410 ms** | < 300 ms |
+| SHA-256 of 2 MB | 3410 ms | 1762 ms | |
+| XChaCha20-Poly1305 of 2 MB | 2762 ms | 1784 ms | |
+
+The release build is only about 1.8x faster, and pure-JS crypto in Hermes is still about 11x over budget. **Decision needed (ADR-013 proposed):** run SHA-256 (`MessageDigest`) and ChaCha20-Poly1305 (Conscrypt, API 28+) in Kotlin, keeping HChaCha20 in JS. XChaCha20-Poly1305 is exactly HChaCha20(key, nonce[0..16]) followed by IETF ChaCha20-Poly1305 with nonce `0000 || nonce[16..24]`, so the wire format and the hub side don't change. A property test on Node can prove that composition equals noble's `xchacha20poly1305` byte for byte.
