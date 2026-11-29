@@ -7,6 +7,7 @@ fileMatchPattern: ["apps/phone/modules/**", "apps/phone/plugins/**", "apps/phone
 Models often write Android code that compiles and then silently does nothing on modern Android. These rules override anything remembered. Each rule has a confidence level: **[doc]** means confirmed in the Android docs, **[device]** means confirmed on our test phone, **[verify]** means believed true but not yet confirmed. Promote rules to [device] in this file as we confirm them.
 
 ## Clipboard
+- **[device]** Power mode works on the Infinix X670: with `READ_LOGS` (adb grant) and a registered no-op `OnPrimaryClipChangedListener`, ClipboardService logs `Denying clipboard access to dev.crossboard.phone` on every copy. `ClipReaderActivity` then reads the clip when it gains focus. See ADR-013.
 - **[doc]** Since Android 10 (API 29), only the default IME or the app that currently has **input focus** can read the clipboard. `ClipboardManager.getPrimaryClip()` from a background service returns null, and `OnPrimaryClipChangedListener` does not fire for background apps. **Never** design around background clipboard monitoring.
 - **[doc]** Android 12+ shows a toast when an app reads clipboard content that another app put there. This is expected; mention it in onboarding.
 - **[doc]** Android 13+ lets apps mark clips as sensitive with `ClipDescription.EXTRA_IS_SENSITIVE` (API 33+). If set, do not send the clip to AI, and show it as sensitive.
@@ -17,8 +18,9 @@ Models often write Android code that compiles and then silently does nothing on 
   3. **In-app button.** Reads the clip while the app is in the foreground.
 
 ## Screenshots
-- **[doc]** Observe `MediaStore.Images.Media.EXTERNAL_CONTENT_URI` with a `ContentObserver` registered from a foreground service.
+- **[device]** Register the `ContentObserver` on **both** `MediaStore.Images.Media.EXTERNAL_CONTENT_URI` and `getContentUri(VOLUME_EXTERNAL_PRIMARY)`, and back it with a cheap 3 s poll. On the Infinix X670 the `external` observer alone never fired, even though `dumpsys content` listed it as registered. (DEVLOG 2026-11-29)
 - **[doc]** New media rows may first appear with `IS_PENDING = 1`. Only read the file after `IS_PENDING = 0`. Observers can fire several times for one image, so de-duplicate by `_ID`.
+- **[device]** Right after `IS_PENDING` flips to 0, `SIZE` can still be 0. Only mark an `_ID` as seen **after** it passes validation, otherwise the first premature callback swallows the screenshot. (Infinix X670, 6 callbacks per screenshot.)
 - **[device]** Identify screenshots by `RELATIVE_PATH` matching `/screenshot/i` (**singular, case-insensitive**), not the literal `Screenshots/`. On our Infinix X670 (Android 13, XOS 13) MediaStore rows use `RELATIVE_PATH = Pictures/Screenshot/` and names like `Screenshot_20261127-172913.jpg` (**JPEG, not PNG**), even though both `/sdcard/Pictures/Screenshots` and `/sdcard/Screenshots` directories exist. Other OEMs use `Pictures/Screenshots/` or `DCIM/Screenshots/`. Do not rely on the file-name prefix alone. (DEVLOG 2026-11-27)
 - **[doc]** API 33+ needs the `READ_MEDIA_IMAGES` runtime permission. API 34+ users can grant "selected photos only" (`READ_MEDIA_VISUAL_USER_SELECTED`), which hides new screenshots. Detect this and ask for full access.
 - **[doc]** `registerScreenCaptureCallback` (API 34) only reports screenshots of *our own* visible activity. It is useless for this feature.

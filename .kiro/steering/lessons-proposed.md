@@ -30,3 +30,9 @@ Written by the "Propose lesson from failure" hook after a spec task. **Not activ
   - Wrong assumption: `fc.property(arb, (x) => expect(...).toBe(...))` is fine. A concise arrow returns the value of `expect(...)`; fast-check treats a returned non-`true`/`undefined` value as a failed property.
   - Proposed rule: in fast-check properties, always use a block body `(x) => { expect(...); }` and never return the result of `expect`.
   - Target file: tech.md (Tests)
+
+- **P-004** (2026-11-29, task: auto screenshot sync)
+  - Failure: screenshots were detected (6 change callbacks) but never sent.
+  - Wrong assumption: a row is complete once `IS_PENDING = 0`, so it's safe to add `_ID` to the seen-set before checking it. In fact `SIZE` was still 0 on the first callbacks, the guard skipped the row, and the seen-set then blocked every later callback for it.
+  - Proposed rule: in any de-duplicating event handler, record an item as handled only after it has passed validation and been processed.
+  - Target file: lessons.md

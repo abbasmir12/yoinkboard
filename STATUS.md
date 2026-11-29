@@ -16,6 +16,8 @@ _Last updated: 2026-11-28_
 - [x] **Verified on device:** pairing over Wi-Fi; text paste via Ctrl+Alt+V (machine time 114 ms warm, 354 ms cold)
 - [x] **96 tests** passing (`npm run verify`)
 
+- [x] **Automatic sending verified on device** (2026-11-29): screenshots auto-sync; copied text auto-syncs in power mode; Quick Settings tile and share target are built (still to test by hand)
+
 ## In progress
 - Nothing. Clean checkpoint.
 

@@ -97,7 +97,7 @@ let chain: Promise<unknown> = Promise.resolve();
 
 /** Items are sent one at a time, in capture order. Content is never logged. */
 function enqueue(item: NativeItem): void {
-  chain = chain.then(() => sendNative(item)).catch(() => {});
+  chain = chain.then(() => sendNative(item)).catch((e) => logFailure(item.kind, String((e as Error)?.message ?? e).slice(0, 60)));
 }
 
 async function sendNative(item: NativeItem): Promise<void> {
@@ -107,12 +107,22 @@ async function sendNative(item: NativeItem): Promise<void> {
     return;
   }
   try {
-    const bytes = await new File(item.path).bytes();
+    // Native hands over an absolute path; expo-file-system wants a file:// URI.
+    const uri = item.path.startsWith('file://') ? item.path : `file://${item.path}`;
+    const bytes = await new File(uri).bytes();
     const mime = (IMAGE_MIMES.has(item.mime) ? item.mime : 'image/jpeg') as MimeType;
     await send(bytes, { kind: 'image', mime, source: item.source, sensitive: false });
+  } catch (e) {
+    // Surface the failure (metadata only) instead of dropping the item silently.
+    logFailure('image', `read failed: ${String((e as Error)?.message ?? e).slice(0, 60)}`);
   } finally {
     CrossboardNative?.discard(item.path);
   }
+}
+
+function logFailure(kind: 'text' | 'image', reason: string): void {
+  const entry: SendLog = { id: ++seq, kind, bytes: 0, ok: false, ms: 0, at: Date.now(), reason };
+  set({ sends: [entry, ...state.sends].slice(0, 20) });
 }
 
 let nativeAttached = false;

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import java.security.MessageDigest
 
 /**
@@ -29,6 +30,8 @@ object Bridge {
 
   /** kind = "text" | "image"; source = "tile" | "share" | "screenshot" | "auto". */
   fun deliver(item: Bundle) {
+    // Metadata only: kind, source, size. Never the text or bytes.
+    Log.i("Crossboard", "deliver kind=${item.getString("kind")} source=${item.getString("source")} listening=${listener != null}")
     val l = synchronized(this) {
       listener ?: run {
         if (pending.size >= MAX_PENDING) pending.removeFirst()

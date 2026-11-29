@@ -180,3 +180,20 @@ The machine part met the 150 ms budget on the second paste, but not on the first
 1. **Electron 45 clipboard is async and W3C-shaped.** `clipboard.writeImage` no longer exists; `write([new ClipboardItem({'image/png': Blob})])` replaces it. Caught by `tsc`, not at runtime, because we typecheck against the installed `electron.d.ts` (tech steering: "don't trust remembered APIs").
 2. **Phone unpair over a dead link is lost.** The phone's "Unpair" ran while it still pointed at 127.0.0.1 (USB forwarding removed), so the hub never heard it. Re-pairing by QR therefore reported `isNew: false` and **kept number 1**. That's the pinned-number promise working, but the phone UI should warn when an unpair can't reach the laptop.
 3. **The fast-check arrow-return pitfall bit a second time.** Recorded as P-003.
+
+---
+
+## 2026-11-29: Automatic sending works on the real phone (screenshots + copied text)
+
+**Verified on the Infinix X670 over home Wi-Fi**
+- Screenshot (power + volume down, three-finger swipe) ? laptop: 302 KB and 329 KB JPEGs stored with `source: screenshot`. Ctrl+Alt+V pasted them: 97–119 ms to write the image to the clipboard, 290–298 ms total.
+- Power mode: text copied in another app ? laptop with no tap, `source: auto`, 84 B and 845 B.
+
+**Three bugs before it worked, all found with metadata-only logging (`adb logcat -s Crossboard`)**
+1. **Image path format.** Native passed a bare path; `expo-file-system` `File` needs a `file://` URI. The read failed and the item was dropped silently. Fix: prefix the path, and failures now show in the phone's Recent list.
+2. **Observer never fired.** It was registered on `EXTERNAL_CONTENT_URI` (confirmed in `dumpsys content`) but got zero callbacks. Fix: also register on `getContentUri(VOLUME_EXTERNAL_PRIMARY)` and add a 3 s poll. Afterwards: 6 callbacks per screenshot.
+3. **Seen-before-validate.** The first callbacks arrived while `SIZE = 0`. The `_ID` was already in the seen-set, so it was skipped forever. Fix: mark as seen only after validation (P-004).
+
+**Also:** the desktop app had to be restarted to accept the new `auto` source. Before the restart it answered `item.rejected bad_message`, which is the strict schema doing its job.
+
+**Kiro features involved:** `android-platform-truths` steering. Three rules were promoted to [device] with evidence, and the screenshot-path rule from 2026-11-27 was right. The lessons pipeline produced P-004.
