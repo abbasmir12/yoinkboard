@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Yoinkboard",
+    "name": "Crossboard",
     "slug": "crossboard",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -18,8 +18,12 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "permissions": ["android.permission.CAMERA"],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -44,7 +48,12 @@
           }
         }
       ],
-      ["expo-secure-store", { "configureAndroidBackup": true }],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ],
       [
         "expo-camera",
         {
@@ -58,6 +67,12 @@
         {
           "photosPermission": "Yoinkboard reads screenshots and photos you choose to send to your laptop.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "./plugins/with-display-name",
+        {
+          "name": "Yoinkboard"
         }
       ]
     ],
