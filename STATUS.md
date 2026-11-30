@@ -1,43 +1,46 @@
 # Yoinkboard: Status
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-30_
 
 ## Current phase
-**Phase 2 done: the core product works end to end on real hardware.** Phone (Infinix X670, Android 13) → home Wi-Fi → Electron tray app → Ctrl+Alt+V pastes into Notepad. Next: AI suggestion chip + OCR.
+**Phase 3 done: the full product works on real hardware.** Copy or screenshot on the phone (Infinix X670, Android 13), and it reaches the laptop automatically. Ctrl+Alt+V pastes it, and a voice-first assistant offers to analyse it. Next: submission packaging (public repo, releases, README for judges, demo video).
 
 ## Time budget
 - Deadline: Fri 2026-12-04, 2:00 PM PT.
-- About 6 days left.
+- About 4 days left.
 
 ## Completed
 - [x] Protocol + hub (13 properties), hub-node, hub CLI, fake phone + arena, `rogue-device` agent (27 scenarios)
-- [x] Phone app: QR pairing, Send clipboard, Send screenshot/photo, Hermes crypto bench. Debug + release APKs build offline.
-- [x] Desktop app (spec `desktop-hub`, tasks 1–7): tray, pairing window with countdown, phones list, hotkeys, picker popup, push mode, paste helper
-- [x] **Verified on device:** pairing over Wi-Fi; text paste via Ctrl+Alt+V (machine time 114 ms warm, 354 ms cold)
-- [x] **96 tests** passing (`npm run verify`)
-
-- [x] **Automatic sending verified on device** (2026-11-29): screenshots auto-sync; copied text auto-syncs in power mode; Quick Settings tile and share target are built (still to test by hand)
+- [x] Phone app: QR pairing, send clipboard / screenshot, Hermes crypto bench; offline release builds
+- [x] Desktop tray app (spec `desktop-hub`): pairing window, phones list, Ctrl+Alt+V / Ctrl+Alt+1..9, picker, push mode, paste helper
+- [x] Automatic sending verified on device: screenshots (MediaStore observer + poll), copied text (opt-in power mode), Quick Settings tile, share target
+- [x] Voice assistant (spec `voice-assistant`): arrival popup, local Whisper STT, metadata-only decision model, local secret filter + OCR gate, streamed chat, incoming tray for items that arrive mid-chat
+- [x] Design pass on both apps: shared tokens and SVG icon set, Inter font on the phone, onboarding, viewfinder
+- [x] Rename to **Yoinkboard** (display only, ADR-015) with new vector icons; phone launcher label via config plugin
+- [x] **105 tests** passing (`node scripts/verify.mjs`, includes the UTF-8 encoding check)
 
 ## In progress
-- Nothing. Clean checkpoint.
+- Phone release build with the Yoinkboard label and the Android 13 log-dialog note; install and check on device.
 
 ## Next
-1. Spec `ai-chip`: local secret filter (with PBT), tesseract OCR for screenshots, classifier on OpenRouter (`google/gemini-2.5-flash-lite`), suggestion chip on the laptop, actions only on click.
-2. `red-team` custom agent + injection eval hook (now there is something to attack).
-3. MCP server + Kiro Power.
-4. Polish: helper warm-up, phone share-sheet target and auto screenshot sync, 2-phone picker demo.
-5. Deferred by the user: native crypto for faster images (2 MB is about 3.5 s on this phone).
+1. Public GitHub repo (needs the user's go-ahead and repo name), CI green.
+2. GitHub Release: phone APK + Windows installer (electron-builder).
+3. README for judges (run without Android via `fake-phone`), demo video script (< 3 min), KIRO_USAGE write-up.
+4. Optional: MCP server + Kiro Power, `red-team` agent + injection eval, paste-helper warm-up, offline-unpair warning, mDNS rediscovery, native crypto for faster images.
 
 ## Known bugs
 - First paste after launch takes 354 ms of machine time (cold helper). Fix: a warm-up request at start.
 - An unpair from the phone is silently lost if the laptop is unreachable.
 - macOS/Linux paste helper not implemented (falls back to "press Ctrl+V").
+- 2 MB images take about 3.5 s to encrypt on this phone (pure-JS crypto in Hermes). Deferred by the user.
+- Android 13 asks to allow log access after every app restart in power mode (OS behaviour; the app now explains it).
 
 ## Needs from the user
-- Approve or reject proposed lessons P-001 to P-003 in `.kiro/steering/lessons-proposed.md`.
-- Go-ahead to push to a public GitHub repo (for CI and the submission).
+- Approve or reject proposed lessons P-001 to P-005 in `.kiro/steering/lessons-proposed.md`.
+- Go-ahead and repo name to push to a public GitHub repo.
 
 ## Dev notes
 - Run the desktop app with the dev hub (keeps the phone paired):
   `$env:CROSSBOARD_DATA_DIR='<repo>\.dev-hub'; npx electron .` in `apps/desktop` (after `npx tsc -b apps/desktop`).
-- Android builds need `LongPathsEnabled=1` and CMake 3.31.6 in `android/local.properties` (P-002).
+- Android builds need `LongPathsEnabled=1` and CMake 3.31.6 in `android/local.properties` (P-002). Rewrite `local.properties` after every prebuild.
+- Before `expo prebuild`, make sure no shell has its current directory inside `apps/phone/android` (EBUSY).

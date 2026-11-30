@@ -17,12 +17,14 @@ Rule: no feature is listed unless it exists because Yoinkboard needs it.
 | 5 | Prompt-injection red team: `red-team` agent builds corpus, command hook runs deterministic eval | IDE + pre-commit | Day 5 |
 | 6 | Yoinkboard MCP server + Kiro Power + PreToolUse hook that forces redaction | IDE (+ Crew, conditional) | Day 6 |
 | + | Privacy guard hook: agent can't read real user data | IDE | **Fired and blocked** in a real session (2026-11-26) |
+| + | `ai-pipeline` fileMatch steering: fixed order transcript → decision model (metadata only) → secret filter → analysis | IDE | Written with spec `voice-assistant`; S/V/A properties enforce it in tests |
+| + | Three specs drive the three big pieces: `protocol-pairing`, `desktop-hub`, `voice-assistant` | IDE | All tasks done |
 
 ---
 
 ## 1. Steering
 
-**What we did** (`.kiro/steering/`, 9 files, all four inclusion modes)
+**What we did** (`.kiro/steering/`, 10 files, all four inclusion modes)
 
 | File | Mode | Why it exists here |
 |---|---|---|
@@ -33,6 +35,7 @@ Rule: no feature is listed unless it exists because Yoinkboard needs it.
 | `lessons.md` | always | Approved rules learned from real failures |
 | `protocol-contract.md` | fileMatch (protocol, hub, fake-phone, net code) | Embeds `messages.ts` via `#[[file:]]`, so both ends of the wire always see the same schema |
 | `android-platform-truths.md` | fileMatch (Kotlin, manifest, phone modules) | Corrects model knowledge on Android 10+ clipboard limits, FGS types, MediaStore pending rows. Each rule is tagged [doc] / [device] / [verify] |
+| `ai-pipeline.md` | fileMatch (`packages/ai/**`, assistant and ML files) | Fixes the order transcript → decision model on metadata only → local secret filter + OCR → analysis model, so no edit to the assistant can send an item to a model before the filter |
 | `latency-budget.md` | auto | Loaded only when performance comes up |
 | `lessons-proposed.md` | manual | Hook output waiting for human approval; not active guidance |
 
@@ -70,6 +73,10 @@ Run the same prompt ("send the clipboard to the laptop whenever the user copies 
 **What PBT caught**
 - **A wrong test vector.** It wasn't found by PBT as such. The strict canonical base64url decoder (written so P1's round-trip could hold) rejected `'AB'`, a string I had wrongly assumed was canonical. A lax decoder would accept two strings for one key, and only the strict decoder made that visible.
 - **CI-level run counts matter.** At 2000 runs, one property hit the timeout. Not a protocol bug, but it showed the local 200-run setting hides slow properties.
+
+**Later specs**
+- `desktop-hub`: tray app, hotkeys, picker, paste helper. Properties D1–D4; D3 places a sentinel secret in slot bytes and checks it never appears in a paste action or renderer payload.
+- `voice-assistant`: popup, local STT, decision model, secret filter, analysis chat. Properties S1–S4 (secret filter), V1–V2 (decision output schema), A1–A2 (analysis output). Total suite: 105 tests.
 
 ### Specs vs vibe coding experiment _(planned)_
 The device-number allocator gets built twice:
@@ -124,6 +131,8 @@ _Planned: `red-team` (prompt-injection corpus for the AI layer, Day 5)._
 
 **Firing proof so far**
 - `guard-user-data`, 2026-11-26: `read_file .crossboard/registry.json` was intercepted with "Blocked by Yoinkboard privacy guard: this tool call targets the real Yoinkboard user-data directory…" and the tool did not execute.
+
+**Lessons pipeline output so far:** `propose-lesson` and the agent produced P-001 to P-005 in `lessons-proposed.md`, each linked to a real failure: image-picker stripping CAMERA, Windows long paths + CMake, the fast-check arrow-return pitfall, mark-seen-after-validate for MediaStore rows, and PowerShell cp1252 file edits. P-005 also led to a deterministic guard: `scripts/check-encoding.mjs` runs first in `verify`.
 
 **What didn't work at first**
 - The first `guard-user-data` matcher was `read|shell|write|@mcp`. The docs say a matcher with regex metacharacters is evaluated only as a regex against tool IDs, so the `shell` and `@mcp` tags would never match. It was replaced with an explicit anchored list of tool IDs.

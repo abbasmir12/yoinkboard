@@ -1,4 +1,4 @@
-# Crossboard: Dev Log
+# Yoinkboard: Dev Log
 
 Dated entries: what changed, why, surprises, failures, Kiro feature involved, measured numbers.
 
@@ -130,8 +130,8 @@ A hook `matcher` containing `|` is treated as a regex against tool IDs only, so 
 **Measured on device** (Hermes, **debug** build, Metro-served JS)
 | Metric | Value | Budget |
 |---|---|---|
-| Text send ? ack | 56 ms | < 1000 ms |
-| 1.9 MB image send ? ack | 6441 ms | < 1500 ms (MISSED) |
+| Text send → ack | 56 ms | < 1000 ms |
+| 1.9 MB image send → ack | 6441 ms | < 1500 ms (MISSED) |
 | Handshake p50 | 255 ms | n/a (Node: 9 ms) |
 | 2 MB plan + encrypt p50 | 6127 ms | < 300 ms (MISSED) |
 | SHA-256 of 2 MB | 3410 ms | |
@@ -169,7 +169,7 @@ The release build is only about 1.8x faster, and pure-JS crypto in Hermes is sti
 - Hotkeys: Ctrl+Alt+V plus Ctrl+Alt+1..9; failed registrations are shown in the window. Push mode is persisted.
 
 **Measured on this laptop** (Windows, real phone over home Wi-Fi, text items)
-| Paste | Hotkey ? clipboard written | Waiting for user to release keys | Hotkey ? Ctrl+V sent (machine time) | Total |
+| Paste | Hotkey → clipboard written | Waiting for user to release keys | Hotkey → Ctrl+V sent (machine time) | Total |
 |---|---|---|---|---|
 | 1st | 2.2 ms | 570 ms | 354 ms | 924 ms |
 | 2nd | 0.7 ms | 190 ms | 114 ms | 304 ms |
@@ -186,8 +186,8 @@ The machine part met the 150 ms budget on the second paste, but not on the first
 ## 2026-11-29: Automatic sending works on the real phone (screenshots + copied text)
 
 **Verified on the Infinix X670 over home Wi-Fi**
-- Screenshot (power + volume down, three-finger swipe) ? laptop: 302 KB and 329 KB JPEGs stored with `source: screenshot`. Ctrl+Alt+V pasted them: 97–119 ms to write the image to the clipboard, 290–298 ms total.
-- Power mode: text copied in another app ? laptop with no tap, `source: auto`, 84 B and 845 B.
+- Screenshot (power + volume down, three-finger swipe) → laptop: 302 KB and 329 KB JPEGs stored with `source: screenshot`. Ctrl+Alt+V pasted them: 97–119 ms to write the image to the clipboard, 290–298 ms total.
+- Power mode: text copied in another app → laptop with no tap, `source: auto`, 84 B and 845 B.
 
 **Three bugs before it worked, all found with metadata-only logging (`adb logcat -s Crossboard`)**
 1. **Image path format.** Native passed a bare path; `expo-file-system` `File` needs a `file://` URI. The read failed and the item was dropped silently. Fix: prefix the path, and failures now show in the phone's Recent list.
@@ -197,3 +197,31 @@ The machine part met the 150 ms budget on the second paste, but not on the first
 **Also:** the desktop app had to be restarted to accept the new `auto` source. Before the restart it answered `item.rejected bad_message`, which is the strict schema doing its job.
 
 **Kiro features involved:** `android-platform-truths` steering. Three rules were promoted to [device] with evidence, and the screenshot-path rule from 2026-11-27 was right. The lessons pipeline produced P-004.
+
+---
+
+## 2026-11-29: Voice-first AI assistant (spec `voice-assistant`)
+
+**What changed**
+- When an item arrives, a popup at the screen corner asks out loud: "A new screenshot arrived. Do you want me to analyse it?" The user answers by voice.
+- The pipeline order is fixed by `ai-pipeline.md` steering (fileMatch on `packages/ai/**` and the assistant files): transcript, then a cheap **decision model** that sees only metadata (kind, size, source) plus the user's words, then the **local secret filter** (and local OCR for images), then the analysis model. The item never reaches a model before the filter passes it.
+- Local speech: Whisper base.en (q8) in a worker, energy VAD, `speechSynthesis` for the spoken question. No audio leaves the laptop.
+- `packages/ai`: OpenAI-compatible client (OpenRouter default, `google/gemini-2.5-flash-lite`), secret filter, prompts with content wrapped in a data block, allowlisted `action` schema. Properties S1–S4 (filter), V1–V2 (decision schema), A1–A2 (analysis output).
+- Streaming answer in a chat window.
+
+**Surprises**
+1. Electron's CSP blocked inline `style` attributes, so phone colours vanished. Fixed with CSSOM (b33527a).
+
+## 2026-11-30: Incoming tray, design pass on both apps, encoding guard
+
+- **Item arrives mid-chat:** a tray slides in with "Add to chat" and "Ask separately". Each conversation keeps its own item copies, because hub slots hold only the latest item per phone.
+- **Design:** neutral dark tokens, accent `#ff6b2c`, one SVG line-icon set shared by desktop and phone, no emoji, gradients or glows. The phone bundles Inter, because the Infinix system font is decorative. UI snapshot mode (`CROSSBOARD_UI_SNAPSHOT`) renders every window state to PNG for review.
+- **Encoding bug:** files edited through PowerShell were written as cp1252, so arrows and dashes turned into `?`. `scripts/check-encoding.mjs` now runs first in `verify`. Proposed lesson P-005: never edit files with PowerShell string replace. Six arrows in the tables above were restored.
+
+## 2026-11-30: Rename to Yoinkboard
+
+- Display name only (ADR-015). Package ids, URL scheme, env vars, the protocol label and the user-data folder keep "crossboard", so existing pairings survive.
+- Icon: the user's AI-generated source, redrawn as vector by `assets/brand/brand.mjs` (adaptive, monochrome, tray, ico).
+- The phone launcher label is set by a config plugin (`plugins/with-display-name.js`, `withStringsXml`), so the Gradle project name does not change.
+- **What failed:** `expo prebuild` hit EBUSY on `apps/phone/android`. Sysinternals `handle64` showed that the lock was the agent's own PowerShell, whose current directory was inside that folder. Fix: move the shell out before prebuild.
+- Phone app: a note under "Copied text" now explains the Android 13 "Allow access to all device logs?" dialog that appears after each restart.

@@ -56,6 +56,15 @@ export function AutoSend() {
         right={<Toggle value={s.powerMode} onChange={(v) => void toggle('powerMode', v)} />}
       />
 
+      {s.powerMode && s.readLogs ? (
+        <View style={st.hint}>
+          <Icon name="alert" size={14} color={C.text2} />
+          <Text style={st.privacyText}>
+            After the app restarts, Android 13 may ask "Allow access to all device logs?". Tap "Allow one-time access" so copied text keeps sending.
+          </Text>
+        </View>
+      ) : null}
+
       {needsSetup ? (
         <View style={st.setup}>
           <Step done={s.readLogs} n={1} title="Grant log access, once, from a computer">
@@ -124,6 +133,7 @@ const st = StyleSheet.create({
   codeText: { flex: 1, color: C.text2, fontFamily: 'monospace', fontSize: 11.5 },
   link: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: C.surface3, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 },
   linkText: { color: C.text, fontSize: 13, fontWeight: '700' },
+  hint: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginHorizontal: 16, marginBottom: 12 },
   privacy: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
   privacyText: { flex: 1, color: C.muted, fontSize: 12, lineHeight: 17 },
 });
