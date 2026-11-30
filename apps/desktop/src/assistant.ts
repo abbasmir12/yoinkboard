@@ -2,7 +2,7 @@
 // Pipeline order (ai-pipeline steering): transcript → decision model (metadata only) → secret filter → analysis.
 import { BrowserWindow, ipcMain, nativeImage, screen, session } from 'electron';
 import { join } from 'node:path';
-import { utf8Decode } from '@crossboard/protocol';
+import { utf8Decode, type MimeType } from '@crossboard/protocol';
 import type { Hub, SlotItem } from '@crossboard/hub';
 import {
   ANALYSIS_SYSTEM,
@@ -16,6 +16,7 @@ import {
   next,
   parseDecision,
   scanSecrets,
+  wrapData,
   type AEvent,
   type AState,
   type AiConfig,
@@ -34,22 +35,39 @@ export interface AssistantDeps {
   readonly log: (o: object) => void;
 }
 
-interface Session {
-  readonly deviceId: string;
+/**
+ * A conversation keeps its OWN copy of its items. Hub slots hold only the latest item per phone,
+ * so a new screenshot from the same phone must not pull the rug out from under an open chat.
+ */
+interface SItem {
   readonly itemId: string;
+  readonly deviceId: string;
   readonly kind: 'text' | 'image';
+  readonly mime: MimeType;
+  readonly bytes: Uint8Array;
+  readonly sensitive: boolean;
   readonly source: string;
+  readonly size: number;
+  readonly ocr: Promise<string> | null;
+}
+
+interface Session {
   readonly deviceName: string;
   readonly question: string;
+  readonly items: SItem[];
   state: AState;
   reasked: boolean;
-  ocr: Promise<string> | null;
+  instruction: string;
+  /** Follow-up turns after the first composite user message. */
   history: ChatMessage[];
+  /** An item that arrived during the conversation, waiting for Add / Ask separately / dismiss. */
+  pending: SItem | null;
   abort: AbortController | null;
   startedAt: number;
 }
 
 const W = 400;
+const DEFAULT_INSTRUCTION = 'Explain what this is and what I might want to do with it.';
 
 export class Assistant {
   private win: BrowserWindow | null = null;
@@ -57,8 +75,9 @@ export class Assistant {
   private dismissTimer: NodeJS.Timeout | null = null;
 
   constructor(private readonly d: AssistantDeps) {
-    // Microphone only for the assistant popup, only from our local file (Req 2.6).
-    const allow = (wc: Electron.WebContents | null, perm: string) => (perm === 'media' || perm === 'clipboard-sanitized-write') && !!this.win && wc?.id === this.win.webContents.id;
+    // Microphone (and clipboard write for "Copy") only for the assistant popup.
+    const allow = (wc: Electron.WebContents | null, perm: string) =>
+      (perm === 'media' || perm === 'clipboard-sanitized-write') && !!this.win && wc?.id === this.win.webContents.id;
     session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(allow(wc, perm)));
     session.defaultSession.setPermissionCheckHandler((wc, perm) => allow(wc, perm));
 
@@ -71,6 +90,7 @@ export class Assistant {
     ipcMain.handle('as:followUp', (_e, text: unknown) => this.onFollowUp(typeof text === 'string' ? text.slice(0, 1000) : ''));
     ipcMain.handle('as:hover', (_e, on: unknown) => (on ? this.clearDismiss() : this.armDismiss()));
     ipcMain.handle('as:resize', (_e, h: unknown) => this.resize(typeof h === 'number' ? h : 220));
+    ipcMain.handle('as:incoming', (_e, action: unknown) => this.onIncoming(action));
   }
 
   // ---- entry point: a new item arrived ------------------------------------------------------
@@ -80,40 +100,70 @@ export class Assistant {
     const slot = hub.slots.get(deviceId);
     const dev = hub.device(deviceId);
     if (!slot || !dev || slot.itemId !== itemId) return;
+    const item = this.capture(slot);
 
-    // Busy in a conversation: tell the popup, don't hijack it (Req 1.4).
-    if (this.s && (this.s.state === 'answering' || this.s.state === 'chatting' || this.s.state === 'gating')) {
-      this.send('banner', { text: `New ${slot.kind === 'image' ? 'screenshot' : 'text'} from ${dev.name}` });
+    // In a conversation: offer it in the tray instead of hijacking the chat.
+    const st = this.s?.state;
+    if (this.s && (st === 'answering' || st === 'chatting' || st === 'gating')) {
+      this.s.pending = item;
+      this.send('incoming', {
+        device: { number: dev.number, colour: dev.colour, name: dev.name },
+        item: { kind: item.kind, size: item.size, preview: this.preview(item) },
+        count: this.s.items.length,
+      });
+      this.d.log({ type: 'assistant.incoming', itemId, kind: item.kind });
       return;
     }
+    this.open(item);
+  }
+
+  private open(item: SItem): void {
     this.s?.abort?.abort();
-    const kind = slot.kind;
-    const question = kind === 'image' ? `New screenshot from ${firstWord(dev.name)}. Want me to look at it?` : `New text from ${firstWord(dev.name)}. Want me to look at it?`;
+    const dev = this.d.hub().device(item.deviceId);
+    const name = dev?.name ?? 'your phone';
+    const question = `New ${item.kind === 'image' ? 'screenshot' : 'text'} from ${firstWord(name)}. Want me to look at it?`;
     this.s = {
-      deviceId,
-      itemId,
-      kind,
-      source: slot.source,
-      deviceName: dev.name,
+      deviceName: name,
       question,
+      items: [item],
       state: 'idle',
       reasked: false,
-      ocr: kind === 'image' ? this.ocr(slot) : null, // start OCR now so the privacy gate is instant later
+      instruction: DEFAULT_INSTRUCTION,
       history: [],
+      pending: null,
       abort: null,
       startedAt: performance.now(),
     };
     this.event({ type: 'item' });
-    this.show({
+    void this.show({
       mode: 'prompt',
-      device: { number: dev.number, colour: dev.colour, name: dev.name },
-      item: { kind, size: slot.size, source: slot.source, preview: this.preview(slot) },
+      device: { number: dev?.number ?? 0, colour: dev?.colour ?? '#FF6B2C', name },
+      item: { kind: item.kind, size: item.size, source: item.source, preview: this.preview(item) },
       question,
       voice: this.d.settings().voice,
       aiReady: this.d.ai.enabled,
     });
-    this.d.log({ type: 'assistant.prompt', itemId, kind, popup_ms: +(performance.now() - this.s.startedAt).toFixed(1) });
+    this.d.log({ type: 'assistant.prompt', itemId: item.itemId, kind: item.kind, popup_ms: +(performance.now() - this.s.startedAt).toFixed(1) });
     this.armDismiss();
+  }
+
+  /** Tray actions for an item that arrived mid-conversation. */
+  private async onIncoming(action: unknown): Promise<void> {
+    const s = this.s;
+    const it = s?.pending;
+    if (!s || !it) return;
+    s.pending = null;
+    if (action === 'new') return this.open(it); // fresh conversation for the new item
+    if (action !== 'attach') return void this.send('incomingClear', {});
+    const gate = await this.gateItem(it);
+    if (s !== this.s) return;
+    if (!gate.ok) {
+      this.d.log({ type: 'assistant.blocked', itemId: it.itemId, categories: gate.categories, phoneSensitive: it.sensitive, attach: true });
+      return void this.send('incomingBlocked', { reason: `Not added: it looks like it contains a ${gate.what}.` });
+    }
+    s.items.push(it);
+    this.d.log({ type: 'assistant.attached', itemId: it.itemId, kind: it.kind, items: s.items.length });
+    this.send('attached', { index: s.items.length, kind: it.kind, preview: this.preview(it) });
   }
 
   // ---- state machine driver -----------------------------------------------------------------
@@ -155,12 +205,11 @@ export class Assistant {
     if (s !== this.s) return;
     this.send('decision', decision);
     if (decision.decision !== 'analyze' && decision.reply) this.send('say', { text: decision.reply });
-    if (decision.decision === 'analyze') s.history.push({ role: 'user', content: decision.instruction || 'Explain what this is.' });
+    if (decision.decision === 'analyze') s.instruction = decision.instruction || DEFAULT_INSTRUCTION;
     const reasked = s.reasked;
     if (decision.decision === 'unclear') s.reasked = true;
     if (decision.decision === 'skip' || decision.decision === 'later') {
-      // Let the reply be spoken before the popup goes away.
-      setTimeout(() => this.event({ type: 'decided', decision: decision.decision, reasked }), 1800);
+      setTimeout(() => this.event({ type: 'decided', decision: decision.decision, reasked }), 1800); // let the reply be spoken
       return;
     }
     this.event({ type: 'decided', decision: decision.decision, reasked });
@@ -171,7 +220,8 @@ export class Assistant {
   private async decide(s: Session, transcript: string): Promise<Decision> {
     const local = fallbackDecision(transcript);
     if (!this.d.ai.enabled) return local;
-    const req = buildDecisionRequest({ kind: s.kind, source: s.source, deviceName: s.deviceName, question: s.question, transcript });
+    const first = s.items[0]!;
+    const req = buildDecisionRequest({ kind: first.kind, source: first.source, deviceName: s.deviceName, question: s.question, transcript });
     try {
       const r = await chatJson(this.d.ai, {
         model: this.d.ai.decisionModel,
@@ -193,42 +243,60 @@ export class Assistant {
     }
   }
 
-  /** Privacy gate (Req 4): phone sensitivity flag + local secret filter on text / OCR text. */
+  /** Privacy check for one item: phone sensitivity flag + local secret filter on text / OCR text. */
+  private async gateItem(it: SItem): Promise<{ ok: boolean; what: string; categories: readonly string[] }> {
+    const text = it.kind === 'text' ? utf8Decode(it.bytes) ?? '' : await (it.ocr ?? Promise.resolve(''));
+    const scan = scanSecrets(text);
+    const ok = !it.sensitive && !scan.flagged;
+    return { ok, categories: scan.categories, what: scan.categories.map((c) => CATEGORY_LABEL[c]).join(', ') || 'private data' };
+  }
+
+  /** Privacy gate (Req 4) before the first analysis. */
   private async gate(): Promise<void> {
     const s = this.s;
     if (!s) return;
-    const slot = this.slot(s);
-    if (!slot) return this.event({ type: 'gate', ok: false });
     if (!this.d.ai.enabled) {
       this.send('blocked', { reason: 'AI is off. Add CROSSBOARD_AI_API_KEY to .env and restart to enable it.' });
       return this.event({ type: 'gate', ok: false });
     }
-    if (s.history.length === 0) s.history.push({ role: 'user', content: 'Explain what this is and what I might want to do with it.' });
-    const text = slot.kind === 'text' ? utf8Decode(slot.bytes) ?? '' : await (s.ocr ?? Promise.resolve(''));
-    const scan = scanSecrets(text);
-    if (slot.sensitive || scan.flagged) {
-      const what = scan.categories.map((c) => CATEGORY_LABEL[c]).join(', ') || 'private data';
-      this.d.log({ type: 'assistant.blocked', itemId: s.itemId, categories: scan.categories, phoneSensitive: slot.sensitive });
-      this.send('blocked', { reason: `This looks like it contains a ${what}, so it stays on this laptop.` });
+    const first = s.items[0]!;
+    const g = await this.gateItem(first);
+    if (s !== this.s) return;
+    if (!g.ok) {
+      this.d.log({ type: 'assistant.blocked', itemId: first.itemId, categories: g.categories, phoneSensitive: first.sensitive });
+      this.send('blocked', { reason: `This looks like it contains a ${g.what}, so it stays on this laptop.` });
       this.send('say', { text: "That looks private, so I won't send it to the AI." });
       return this.event({ type: 'gate', ok: false });
     }
     this.event({ type: 'gate', ok: true });
-    await this.answer(s, slot, text);
+    await this.stream(s);
   }
 
-  private async answer(s: Session, slot: SlotItem, text: string): Promise<void> {
-    const instruction = typeof s.history[0]?.content === 'string' ? s.history[0].content : 'Explain this.';
-    const first: ContentPart[] = [{ type: 'text', text: analysisUserText(instruction, slot.kind, slot.kind === 'text' ? text : undefined) }];
-    if (slot.kind === 'image') first.push({ type: 'image_url', image_url: { url: imageDataUrl(slot) } });
-    const messages: ChatMessage[] = [{ role: 'system', content: ANALYSIS_SYSTEM }, { role: 'user', content: first }, ...s.history.slice(1)];
-    await this.stream(s, messages);
+  /** First user message: the instruction plus every item in the conversation (each already gated). */
+  private composite(s: Session): ContentPart[] {
+    if (s.items.length === 1) {
+      const it = s.items[0]!;
+      const parts: ContentPart[] = [{ type: 'text', text: analysisUserText(s.instruction, it.kind, it.kind === 'text' ? utf8Decode(it.bytes) ?? '' : undefined) }];
+      if (it.kind === 'image') parts.push({ type: 'image_url', image_url: { url: imageDataUrl(it) } });
+      return parts;
+    }
+    const lines = [`User's request: ${s.instruction}`, '', `The user shared ${s.items.length} items from their phone, numbered in order. Refer to them as "item 1", "item 2", and so on.`];
+    const images: ContentPart[] = [];
+    s.items.forEach((it, i) => {
+      if (it.kind === 'text') lines.push('', `Item ${i + 1} (copied text):`, wrapData('item_content', utf8Decode(it.bytes) ?? ''));
+      else {
+        images.push({ type: 'image_url', image_url: { url: imageDataUrl(it) } });
+        lines.push('', `Item ${i + 1}: screenshot (attached image #${images.length}).`);
+      }
+    });
+    return [{ type: 'text', text: lines.join('\n') }, ...images];
   }
 
-  private async stream(s: Session, messages: ChatMessage[]): Promise<void> {
+  private async stream(s: Session): Promise<void> {
     s.abort = new AbortController();
     this.send('answerStart', {});
     let full = '';
+    const messages: ChatMessage[] = [{ role: 'system', content: ANALYSIS_SYSTEM }, { role: 'user', content: this.composite(s) }, ...s.history];
     try {
       const r = await chatStream(this.d.ai, {
         messages,
@@ -239,7 +307,7 @@ export class Assistant {
           if (s === this.s) this.send('delta', { text: t });
         },
       });
-      this.d.log({ type: 'assistant.answer', model: r.model, first_token_ms: r.firstTokenMs && Math.round(r.firstTokenMs), total_ms: Math.round(r.totalMs), chars: full.length });
+      this.d.log({ type: 'assistant.answer', model: r.model, items: s.items.length, first_token_ms: r.firstTokenMs && Math.round(r.firstTokenMs), total_ms: Math.round(r.totalMs), chars: full.length });
       s.history.push({ role: 'assistant', content: full });
     } catch (e) {
       if (s.abort.signal.aborted) return;
@@ -254,36 +322,39 @@ export class Assistant {
   private async onFollowUp(text: string): Promise<void> {
     const s = this.s;
     if (!s || !text.trim() || s.state !== 'chatting') return;
-    const slot = this.slot(s);
-    if (!slot) return;
     s.history.push({ role: 'user', content: text.trim() });
     this.event({ type: 'followUp' });
     this.send('userMessage', { text: text.trim() });
-    const itemText = slot.kind === 'text' ? utf8Decode(slot.bytes) ?? '' : '';
-    const instruction = typeof s.history[0]?.content === 'string' ? s.history[0].content : '';
-    const first: ContentPart[] = [{ type: 'text', text: analysisUserText(instruction, slot.kind, slot.kind === 'text' ? itemText : undefined) }];
-    if (slot.kind === 'image') first.push({ type: 'image_url', image_url: { url: imageDataUrl(slot) } });
-    await this.stream(s, [{ role: 'system', content: ANALYSIS_SYSTEM }, { role: 'user', content: first }, ...s.history.slice(1)]);
+    await this.stream(s);
   }
 
   // ---- helpers -------------------------------------------------------------------------------
-  private slot(s: Session): SlotItem | null {
-    const slot = this.d.hub().slots.get(s.deviceId);
-    return slot && slot.itemId === s.itemId ? slot : null;
+  private capture(slot: SlotItem): SItem {
+    return {
+      itemId: slot.itemId,
+      deviceId: slot.deviceId,
+      kind: slot.kind,
+      mime: slot.mime,
+      bytes: slot.bytes,
+      sensitive: slot.sensitive,
+      source: slot.source,
+      size: slot.size,
+      ocr: slot.kind === 'image' ? this.ocr(slot.bytes, slot.itemId) : null, // start now so the gate is instant later
+    };
   }
 
-  private ocr(slot: SlotItem): Promise<string> {
+  private ocr(bytes: Uint8Array, itemId: string): Promise<string> {
     const t0 = performance.now();
-    return this.d.ml.ocr(slot.bytes).then((r) => {
-      this.d.log({ type: 'assistant.ocr', ok: r.ok, ms: Math.round(performance.now() - t0), chars: r.text?.length ?? 0 });
+    return this.d.ml.ocr(bytes).then((r) => {
+      this.d.log({ type: 'assistant.ocr', itemId, ok: r.ok, ms: Math.round(performance.now() - t0), chars: r.text?.length ?? 0 });
       return r.ok ? r.text ?? '' : '';
     });
   }
 
   /** Local-only preview for the popup (never logged). */
-  private preview(slot: SlotItem): string {
-    if (slot.kind === 'text') return (utf8Decode(slot.bytes) ?? '').slice(0, 280);
-    const img = nativeImage.createFromBuffer(Buffer.from(slot.bytes));
+  private preview(it: SItem): string {
+    if (it.kind === 'text') return (utf8Decode(it.bytes) ?? '').slice(0, 280);
+    const img = nativeImage.createFromBuffer(Buffer.from(it.bytes));
     if (img.isEmpty()) return '';
     const { width, height } = img.getSize();
     const scale = Math.min(1, 720 / Math.max(width, height));
@@ -313,7 +384,7 @@ export class Assistant {
   private async show(payload: object): Promise<void> {
     const w = this.ensureWin();
     if (w.webContents.isLoading()) await new Promise<void>((r) => w.webContents.once('did-finish-load', () => r()));
-    this.place(w, 240);
+    if (!w.isVisible()) this.place(w, 240);
     w.webContents.send('assistant', { type: 'open', ...payload });
     w.showInactive(); // never steal focus from what the user is typing in (Req 1.2)
   }
@@ -348,7 +419,7 @@ export class Assistant {
   private close(why: string): void {
     this.clearDismiss();
     this.s?.abort?.abort();
-    if (this.s) this.d.log({ type: 'assistant.closed', itemId: this.s.itemId, why, state: this.s.state });
+    if (this.s) this.d.log({ type: 'assistant.closed', items: this.s.items.length, why, state: this.s.state });
     this.s = null;
     this.send('close', {});
     setTimeout(() => this.win?.hide(), 220); // let the exit animation run
@@ -363,8 +434,8 @@ function firstWord(name: string): string {
   return name.split(/[\s_]+/)[0]?.slice(0, 20) || 'your phone';
 }
 
-function imageDataUrl(slot: SlotItem): string {
-  if (slot.mime === 'image/jpeg' || slot.mime === 'image/png') return `data:${slot.mime};base64,${Buffer.from(slot.bytes.buffer, slot.bytes.byteOffset, slot.bytes.byteLength).toString('base64')}`;
-  const png = nativeImage.createFromBuffer(Buffer.from(slot.bytes)).toPNG();
+function imageDataUrl(it: SItem): string {
+  if (it.mime === 'image/jpeg' || it.mime === 'image/png') return `data:${it.mime};base64,${Buffer.from(it.bytes.buffer, it.bytes.byteOffset, it.bytes.byteLength).toString('base64')}`;
+  const png = nativeImage.createFromBuffer(Buffer.from(it.bytes)).toPNG();
   return `data:image/png;base64,${png.toString('base64')}`;
 }

@@ -125,7 +125,7 @@ A hook `matcher` containing `|` is treated as a regex against tool IDs only, so 
 
 **What worked**
 - Paired the real phone by QR scan and synced a 1.98 MB JPEG and a 220-byte text to the hub, both stored byte-identical and both shown as metadata-only hub events. Reconnecting kept device number 1 (pinned-number promise).
-- Transport for this test: USB, with `adb reverse tcp:47800`. The café Wi-Fi isolates clients, and the phone could not even ping the laptop (`Network is unreachable`).
+- Transport for this test: USB, with `adb reverse tcp:47800`. The cafÃ© Wi-Fi isolates clients, and the phone could not even ping the laptop (`Network is unreachable`).
 
 **Measured on device** (Hermes, **debug** build, Metro-served JS)
 | Metric | Value | Budget |
@@ -161,10 +161,10 @@ The release build is only about 1.8x faster, and pure-JS crypto in Hermes is sti
 
 ## 2026-11-28 (home): Desktop tray app, Wi-Fi pairing, Ctrl+Alt+V paste on the real phone
 
-**What changed** (spec `.kiro/specs/desktop-hub/`, tasks 1–7 done)
-- `apps/desktop` is an Electron 45 tray app. It runs `HubServer` on ports 47800–47809, uses a single-instance lock, and hides to the tray on close.
+**What changed** (spec `.kiro/specs/desktop-hub/`, tasks 1â€“7 done)
+- `apps/desktop` is an Electron 45 tray app. It runs `HubServer` on ports 47800â€“47809, uses a single-instance lock, and hides to the tray on close.
 - Windows: main window (Phones / Pair a phone / Settings) and a picker popup at the cursor. Renderers use `contextIsolation`, `sandbox`, `nodeIntegration: false` and a CSP with no remote sources.
-- Pure core (`src/core/`): `decidePaste`, `buildViewState`, settings. Properties D1–D4 pass. D3 checks that a sentinel secret placed in slot bytes never appears in any paste action or renderer payload.
+- Pure core (`src/core/`): `decidePaste`, `buildViewState`, settings. Properties D1â€“D4 pass. D3 checks that a sentinel secret placed in slot bytes never appears in any paste action or renderer payload.
 - Paste helper (ADR-012): one long-lived PowerShell process. It waits up to 600 ms for the user to release Ctrl/Alt from the hotkey, then sends Ctrl+V with `keybd_event`.
 - Hotkeys: Ctrl+Alt+V plus Ctrl+Alt+1..9; failed registrations are shown in the window. Push mode is persisted.
 
@@ -186,7 +186,7 @@ The machine part met the 150 ms budget on the second paste, but not on the first
 ## 2026-11-29: Automatic sending works on the real phone (screenshots + copied text)
 
 **Verified on the Infinix X670 over home Wi-Fi**
-- Screenshot (power + volume down, three-finger swipe) ? laptop: 302 KB and 329 KB JPEGs stored with `source: screenshot`. Ctrl+Alt+V pasted them: 97–119 ms to write the image to the clipboard, 290–298 ms total.
+- Screenshot (power + volume down, three-finger swipe) ? laptop: 302 KB and 329 KB JPEGs stored with `source: screenshot`. Ctrl+Alt+V pasted them: 97â€“119 ms to write the image to the clipboard, 290â€“298 ms total.
 - Power mode: text copied in another app ? laptop with no tap, `source: auto`, 84 B and 845 B.
 
 **Three bugs before it worked, all found with metadata-only logging (`adb logcat -s Crossboard`)**

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Single quality gate used by humans, CI, .githooks/pre-commit and the PostTaskExec hook.
-// Typecheck (also builds dist/ for the CLIs), then unit + property + network + rogue regression tests.
+// Encoding check, typecheck (also builds dist/ for the CLIs and apps), then all tests.
 import { spawnSync } from 'node:child_process';
 
 const steps = [
+  ['encoding', 'node', ['scripts/check-encoding.mjs']],
   ['typecheck', 'npx', ['tsc', '-b', 'packages/protocol', 'packages/hub', 'packages/hub-node', 'packages/ai', 'tools/fake-phone', 'tools/hub-cli', 'apps/desktop']],
   ['tests', 'npx', ['vitest', 'run', '--reporter=dot']],
 ];

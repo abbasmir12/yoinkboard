@@ -18,7 +18,20 @@
       <button class="btn-icon" id="close" title="Close · stays on Ctrl+Alt+V" aria-label="Close"><i data-icon="x" data-size="16"></i></button>
     </header>
 
-    <div class="as-banner hidden" id="banner"><i data-icon="image" data-size="14"></i><span id="bannerText"></span></div>
+    <div class="as-incoming hidden" id="incoming">
+      <div class="inc-thumb" id="incThumb"></div>
+      <div class="inc-body">
+        <div class="inc-title"><span class="tag xs" id="incTag">1</span><span id="incTitle">New screenshot</span></div>
+        <div class="inc-sub" id="incSub">Infinix · 347 KB</div>
+        <div class="inc-actions" id="incActions">
+          <button class="chip primary" id="incAttach"><i data-icon="plus" data-size="14"></i>Add to chat</button>
+          <button class="chip" id="incNew"><i data-icon="arrowRight" data-size="14"></i>Ask separately</button>
+        </div>
+        <div class="inc-note hidden" id="incNote"><i data-icon="lock" data-size="13"></i><span id="incNoteText"></span></div>
+      </div>
+      <button class="btn-icon xs" id="incDismiss" title="Dismiss · still on Ctrl+Alt+V" aria-label="Dismiss"><i data-icon="x" data-size="14"></i></button>
+      <div class="inc-timer" id="incTimer"><i></i></div>
+    </div>
 
     <div class="as-preview" id="preview"></div>
 

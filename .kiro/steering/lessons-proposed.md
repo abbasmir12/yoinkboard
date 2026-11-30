@@ -36,3 +36,9 @@ Written by the "Propose lesson from failure" hook after a spec task. **Not activ
   - Wrong assumption: a row is complete once `IS_PENDING = 0`, so it's safe to add `_ID` to the seen-set before checking it. In fact `SIZE` was still 0 on the first callbacks, the guard skipped the row, and the seen-set then blocked every later callback for it.
   - Proposed rule: in any de-duplicating event handler, record an item as handled only after it has passed validation and been processed.
   - Target file: lessons.md
+
+- **P-005** (2026-11-29, task: assistant incoming tray)
+  - Failure: two files were silently corrupted (… became an invalid byte) and one replace silently did nothing, so the tray never rendered.
+  - Wrong assumption: editing files through Windows PowerShell 5 (Set-Content, .Replace on here-strings) is safe. It writes cp1252 instead of UTF-8, and a non-matching .Replace() reports success.
+  - Proposed rule: edit source files only with the file-edit tools or Node scripts; never with PowerShell Set-Content. scripts/check-encoding.mjs (part of verify) enforces UTF-8.
+  - Target file: tech.md (Conventions)

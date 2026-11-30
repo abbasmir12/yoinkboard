@@ -70,6 +70,10 @@ export async function runSnapshots(dir: string, appRoot: string): Promise<void> 
   send({ type: 'answerEnd' });
   send({ type: 'userMessage', text: 'Can you write that as one command?' });
   await save(pop, '9-popup-answer');
+  send({ type: 'incoming', device: { number: 2, colour: '#9B5CFF', name: 'Work Pixel' }, item: { kind: 'image', size: 355_000, preview }, count: 1 });
+  await save(pop, '9b-popup-incoming');
+  send({ type: 'attached', index: 2, kind: 'image', preview });
+  await save(pop, '9c-popup-attached');
   send({ ...openMsg, item: { kind: 'text', size: 412, source: 'auto', preview: 'Card ending 4242 · CVV ••• · synthetic fixture text' } });
   send({ type: 'blocked', reason: 'This looks like it contains a card number, so it stays on this laptop.' });
   await save(pop, '10-popup-blocked');

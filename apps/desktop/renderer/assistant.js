@@ -250,7 +250,9 @@ function open(p) {
     pv.append(d);
   }
   $('chat').replaceChildren();
-  for (const id of ['chat', 'inputRow', 'you', 'think', 'blocked', 'error', 'banner', 'listen']) show(id, false);
+  for (const id of ['chat', 'inputRow', 'you', 'think', 'blocked', 'error', 'incoming', 'listen']) show(id, false);
+  itemCount = 1;
+  $('input').placeholder = 'Ask a follow-up…';
   show('ask', true);
   show('actions', true);
   show('foot', true);
@@ -381,9 +383,21 @@ cb.on('assistant', async (m) => {
       status('');
       error(m.text);
       break;
-    case 'banner':
-      $('bannerText').textContent = `${m.text} · Ctrl+Alt+V to paste`;
-      show('banner', true);
+    case 'incoming':
+      showIncoming(m);
+      break;
+    case 'incomingBlocked':
+      $('incNoteText').textContent = m.reason;
+      show('incActions', false);
+      show('incNote', true);
+      setTimeout(hideIncoming, 3200);
+      break;
+    case 'incomingClear':
+      hideIncoming();
+      break;
+    case 'attached':
+      hideIncoming();
+      addAttachment(m);
       break;
     case 'close':
       speechSynthesis.cancel();
@@ -394,6 +408,89 @@ cb.on('assistant', async (m) => {
   }
 });
 
+
+// ---- incoming tray ------------------------------------------------------------------------
+let itemCount = 1;
+let incTimer = null;
+
+function thumbInto(box, kind, preview) {
+  box.replaceChildren();
+  if (kind === 'image' && preview) {
+    const img = document.createElement('img');
+    img.src = preview;
+    img.alt = '';
+    box.append(img);
+  } else if (preview) {
+    const d = document.createElement('div');
+    d.className = 'txt';
+    d.textContent = preview;
+    box.append(d);
+  } else box.append(ic(kind === 'image' ? 'image' : 'text', 18));
+}
+
+function showIncoming(m) {
+  const box = $('incoming');
+  box.classList.remove('leaving');
+  box.style.setProperty('--ic', m.device.colour);
+  $('incTag').textContent = m.device.number;
+  $('incTag').style.setProperty('--c', m.device.colour);
+  $('incTitle').textContent = m.item.kind === 'image' ? 'New screenshot' : 'New copied text';
+  $('incSub').textContent = `${m.device.name} · ${fmtBytes(m.item.size)} · Ctrl+Alt+V pastes it`;
+  thumbInto($('incThumb'), m.item.kind, m.item.preview);
+  $('incAttach').replaceChildren(ic('plus', 14), m.count >= 1 ? 'Add to chat' : 'Add');
+  show('incActions', true);
+  show('incNote', false);
+  // restart the auto-dismiss line
+  const bar = $('incTimer').firstElementChild;
+  bar.style.animation = 'none';
+  void bar.offsetWidth;
+  bar.style.animation = '';
+  show('incoming', true);
+  clearTimeout(incTimer);
+  incTimer = setTimeout(() => {
+    if (!box.matches(':hover')) A.incoming('dismiss');
+  }, 12000);
+}
+
+function hideIncoming() {
+  clearTimeout(incTimer);
+  const box = $('incoming');
+  if (box.classList.contains('hidden')) return;
+  box.classList.add('leaving');
+  setTimeout(() => {
+    show('incoming', false);
+    box.classList.remove('leaving');
+  }, 220);
+}
+
+function addAttachment(m) {
+  itemCount = m.index;
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-attach';
+  const frame = document.createElement('div');
+  frame.className = 'frame';
+  thumbInto(frame, m.kind, m.preview);
+  const cap = document.createElement('div');
+  cap.className = 'cap';
+  cap.append(ic('check', 12), `Added as item ${m.index}`);
+  wrap.append(frame, cap);
+  $('chat').append(wrap);
+  $('chat').scrollTop = $('chat').scrollHeight;
+  const input = $('input');
+  input.placeholder = itemCount === 2 ? 'Ask about both, e.g. “compare them”' : `Ask about all ${itemCount} items…`;
+  const row = $('inputRow');
+  row.classList.remove('nudge');
+  void row.offsetWidth;
+  row.classList.add('nudge');
+  input.focus();
+}
+
+$('incAttach').onclick = () => A.incoming('attach');
+$('incNew').onclick = () => {
+  hideIncoming();
+  A.incoming('new');
+};
+$('incDismiss').onclick = () => A.incoming('dismiss');
 // ---- controls -----------------------------------------------------------------------------
 $('analyze').onclick = () => {
   speechSynthesis.cancel();

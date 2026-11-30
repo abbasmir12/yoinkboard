@@ -105,3 +105,45 @@ body.assistant { background: transparent; padding: 10px; overflow: hidden; }
 #mic2.rec { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 
 .as-foot { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 11px; margin-top: 10px; }
+
+/* ---------- incoming tray (item arrived during a conversation) ---------- */
+.as-incoming {
+  --ic: var(--accent);
+  position: relative; display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: start;
+  margin-top: 10px; padding: 10px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 13px;
+  animation: inc-in .38s cubic-bezier(.16, 1, .3, 1);
+}
+.as-incoming.leaving { animation: inc-out .22s ease-in forwards; }
+@keyframes inc-in { from { opacity: 0; transform: translateY(-10px) scale(.97); max-height: 0; } to { max-height: 140px; } }
+@keyframes inc-out { to { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.inc-thumb { width: 52px; height: 52px; border-radius: 9px; overflow: hidden; background: var(--surface-3); border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); }
+.inc-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.inc-thumb .txt { font-size: 8.5px; line-height: 1.25; padding: 4px; color: var(--text-2); overflow: hidden; height: 100%; word-break: break-word; }
+.inc-body { min-width: 0; }
+.inc-title { display: flex; align-items: center; gap: 7px; font-weight: 650; font-size: 13px; }
+.tag.xs { width: 18px; height: 18px; font-size: 10.5px; border-radius: 5px; }
+.inc-sub { color: var(--muted); font-size: 11.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { white-space: nowrap; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: var(--surface-3); color: var(--text-2); border: 1px solid var(--line); gap: 5px; transition: background .15s, color .15s; }
+.chip:hover { color: var(--text); background: #262630; }
+.chip.primary { background: var(--text); color: var(--bg); border-color: transparent; }
+.chip.primary:hover { background: #fff; }
+.inc-note { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--text-2); font-size: 12px; }
+.inc-note .ic { color: var(--ok); }
+.btn-icon.xs { width: 24px; height: 24px; border-radius: 7px; }
+.inc-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
+.inc-timer i { display: block; height: 100%; background: var(--ic); transform-origin: left; animation: inc-timer 12s linear forwards; }
+.as-incoming:hover .inc-timer i { animation-play-state: paused; }
+@keyframes inc-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* attachment shown inside the conversation */
+.msg-attach { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 70%; animation: attach-in .35s cubic-bezier(.16, 1, .3, 1); }
+@keyframes attach-in { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
+.msg-attach .frame { border-radius: 12px 12px 4px 12px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface-3); }
+.msg-attach .frame img { display: block; width: 168px; max-height: 120px; object-fit: cover; object-position: top; }
+.msg-attach .frame .txt { padding: 8px 10px; font-size: 12px; color: var(--text-2); max-width: 220px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.msg-attach .cap { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.msg-attach .cap .ic { color: var(--ok); }
+.as-input.nudge { border-color: var(--line-2); animation: nudge .6s ease-out; }
+@keyframes nudge { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); } 100% { box-shadow: 0 0 0 6px transparent; } }
