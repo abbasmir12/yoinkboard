@@ -10,6 +10,7 @@ import { HubLink, type LinkStatus } from './link';
 export interface SendLog {
   readonly id: number;
   readonly kind: 'text' | 'image';
+  readonly source: string;
   readonly bytes: number;
   readonly ok: boolean;
   readonly ms: number;
@@ -86,7 +87,7 @@ export async function reconnect(): Promise<void> {
 export async function send(bytes: Uint8Array, meta: Omit<ItemMeta, 'createdAt'>): Promise<SendLog> {
   if (!link || state.status !== 'open') await reconnect();
   const r = link && state.status === 'open' ? await link.send(bytes, { ...meta, createdAt: Date.now() }) : { ok: false, ms: 0, reason: 'not connected' };
-  const entry: SendLog = { id: ++seq, kind: meta.kind, bytes: bytes.length, ok: r.ok, ms: r.ms, at: Date.now(), ...(r.reason ? { reason: r.reason } : {}) };
+  const entry: SendLog = { id: ++seq, kind: meta.kind, source: meta.source, bytes: bytes.length, ok: r.ok, ms: r.ms, at: Date.now(), ...(r.reason ? { reason: r.reason } : {}) };
   set({ sends: [entry, ...state.sends].slice(0, 20) });
   return entry;
 }
@@ -121,7 +122,7 @@ async function sendNative(item: NativeItem): Promise<void> {
 }
 
 function logFailure(kind: 'text' | 'image', reason: string): void {
-  const entry: SendLog = { id: ++seq, kind, bytes: 0, ok: false, ms: 0, at: Date.now(), reason };
+  const entry: SendLog = { id: ++seq, kind, source: 'app', bytes: 0, ok: false, ms: 0, at: Date.now(), reason };
   set({ sends: [entry, ...state.sends].slice(0, 20) });
 }
 
