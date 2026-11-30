@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="f-phone" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <g fill="#000"><rect x="440" y="353" width="329" height="304" rx="62"/><rect x="544" y="321" width="129" height="96" rx="46"/></g>
+    </mask>
+    <mask id="f-card" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <g fill="#000"><rect x="510" y="449" width="190" height="36" rx="18"/><rect x="510" y="521" width="190" height="36" rx="18"/></g>
+    </mask>
+  </defs>
+  <g transform="translate(512 512) scale(1) translate(-515.5 -495)">
+    <g mask="url(#f-phone)">
+      <rect x="296" y="255" width="329" height="480" rx="72" fill="none" stroke="#FF6B2C" stroke-width="36"/>
+      <rect x="410" y="294" width="102" height="35" rx="17.5" fill="#FF6B2C"/>
+    </g>
+    <g mask="url(#f-card)" fill="#FF6B2C"><rect x="456" y="369" width="297" height="272" rx="46"/><rect x="560" y="337" width="97" height="64" rx="30"/></g>
+  </g>
+</svg>

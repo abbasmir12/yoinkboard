@@ -16,7 +16,7 @@ const { values } = parseArgs({
     port: { type: 'string', default: '47800' },
     host: { type: 'string', default: '0.0.0.0' },
     'data-dir': { type: 'string', default: '.dev-hub' },
-    name: { type: 'string', default: hostname().slice(0, 64) || 'Crossboard hub' },
+    name: { type: 'string', default: hostname().slice(0, 64) || 'Yoinkboard hub' },
     'uri-file': { type: 'string' },
     'no-qr': { type: 'boolean', default: false },
   },

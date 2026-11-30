@@ -1,4 +1,4 @@
-# Crossboard
+# Yoinkboard
 
 A clipboard that moves between **Android phones** and your **laptop** in about a second, end-to-end encrypted over your local network, and understands what you copied.
 
@@ -10,7 +10,7 @@ A clipboard that moves between **Android phones** and your **laptop** in about a
 - 54 tests, including 13 property-based properties (fast-check).
 
 - `@crossboard/hub-node` + `npm run hub`: a headless hub over WebSocket on your LAN, with a pairing QR in the terminal.
-- `npm run fake-phone`: a scriptable phone that speaks the real protocol. You can try Crossboard without an Android device.
+- `npm run fake-phone`: a scriptable phone that speaks the real protocol. You can try Yoinkboard without an Android device.
 - 92 tests, including 27 adversarial scenarios written by our `rogue-device` Kiro agent.
 
 Coming next: the Electron tray app, the Android app, the AI suggestion chip, voice, and the MCP server / Kiro Power.

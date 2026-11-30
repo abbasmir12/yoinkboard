@@ -47,18 +47,24 @@
     return svg;
   }
 
-  /** Brand mark: a phone outline behind a filled clipboard card. */
+  /** Brand mark (same geometry as assets/brand/brand.mjs): phone outline, clipboard card in front. */
   function logo(size = 28) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 32 32');
+    svg.setAttribute('viewBox', '262 228 532 532');
     svg.setAttribute('width', String(size));
     svg.setAttribute('height', String(size));
     svg.setAttribute('aria-hidden', 'true');
     svg.classList.add('logo-mark');
+    const ink = '#0B0B0F'; // cut-outs use the app background colour
     svg.innerHTML =
-      '<rect x="3.5" y="8" width="14" height="20.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
-      '<rect x="12" y="3.5" width="16.5" height="16.5" rx="4" fill="currentColor"/>' +
-      '<path d="M16.5 10.5h7.5M16.5 14h4.5" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round"/>';
+      '<rect x="296" y="255" width="329" height="480" rx="72" fill="none" stroke="currentColor" stroke-width="36"/>' +
+      '<rect x="410" y="294" width="102" height="35" rx="17.5" fill="currentColor"/>' +
+      `<rect x="440" y="353" width="329" height="304" rx="62" fill="${ink}"/>` +
+      `<rect x="544" y="321" width="129" height="96" rx="46" fill="${ink}"/>` +
+      '<rect x="456" y="369" width="297" height="272" rx="46" fill="currentColor"/>' +
+      '<rect x="560" y="337" width="97" height="64" rx="30" fill="currentColor"/>' +
+      `<rect x="510" y="449" width="190" height="36" rx="18" fill="${ink}"/>` +
+      `<rect x="510" y="521" width="190" height="36" rx="18" fill="${ink}"/>`;
     return svg;
   }
 

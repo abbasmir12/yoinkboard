@@ -4,7 +4,8 @@ import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { utf8Encode, type MimeType } from '@crossboard/protocol';
 
@@ -22,7 +23,7 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   if (!s.ready) return <View style={st.screen} />;
   return (
-    <ScrollView style={st.screen} contentContainerStyle={[st.content, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32 }]}>
+    <ScrollView style={st.screen} contentContainerStyle={[st.content, { paddingTop: insets.top + 12, paddingBottom: Math.max(insets.bottom, 48) + 32 }]}>
       {s.hub ? <Paired /> : <Welcome />}
     </ScrollView>
   );
@@ -45,7 +46,7 @@ function Welcome() {
     <View style={{ gap: 0 }}>
       <View style={st.brand}>
         <Logo size={26} />
-        <Text style={st.brandText}>Crossboard</Text>
+        <Text style={st.brandText}>Yoinkboard</Text>
       </View>
 
       <View style={st.hero}>
@@ -71,7 +72,7 @@ function Welcome() {
       </Card>
 
       <Button title="Scan pairing code" icon="qr" onPress={() => router.push('/pair')} style={{ marginTop: 24 }} />
-      <Text style={st.hint}>On the laptop: Crossboard → Pair</Text>
+      <Text style={st.hint}>On the laptop: Yoinkboard → Pair</Text>
     </View>
   );
 }
@@ -138,7 +139,7 @@ function Paired() {
     <View>
       <View style={st.header}>
         <Logo size={26} />
-        <Text style={st.brandText}>Crossboard</Text>
+        <Text style={st.brandText}>Yoinkboard</Text>
         <View style={{ flex: 1 }} />
         <Pill icon={status.icon} label={status.label} color={status.color} />
       </View>

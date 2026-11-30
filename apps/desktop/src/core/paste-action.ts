@@ -37,5 +37,5 @@ export function decidePaste(hub: HubView, request: PasteRequest): PasteAction {
     const d = hub.registry.devices.find((x) => x.number === request.number);
     return { kind: 'notice', message: d ? `Nothing from ${d.name} (${d.number}) yet` : `No phone is paired as number ${request.number}` };
   }
-  return { kind: 'notice', message: hub.registry.devices.length ? 'Nothing from your phones yet' : 'No phone paired yet. Open Crossboard to pair one.' };
+  return { kind: 'notice', message: hub.registry.devices.length ? 'Nothing from your phones yet' : 'No phone paired yet. Open Yoinkboard to pair one.' };
 }

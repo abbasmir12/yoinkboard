@@ -1,4 +1,4 @@
-// Crossboard desktop: tray app around HubServer. Logs metadata only, never item content.
+// Yoinkboard desktop: tray app around HubServer. Logs metadata only, never item content.
 import { app, BrowserWindow, clipboard, ClipboardItem, globalShortcut, ipcMain, Menu, nativeImage, screen, Tray } from 'electron';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
@@ -42,6 +42,11 @@ const repoRoot = join(appRoot, '..', '..');
 
 const log = (o: object) => console.log(JSON.stringify({ t: Date.now(), ...o }));
 
+// Display name is "Yoinkboard"; the data folder keeps the codename so pairings survive the rename
+// and the privacy-guard hook (which protects .../Crossboard) still applies. ADR-015.
+app.setPath('userData', join(app.getPath('appData'), 'Crossboard'));
+if (process.platform === 'win32') app.setAppUserModelId('dev.crossboard.desktop');
+
 if (!process.env.CROSSBOARD_UI_SNAPSHOT && !app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => showMain());
 
@@ -54,7 +59,7 @@ async function startHub(): Promise<void> {
   for (const port of PORTS) {
     const s = new HubServer({
       identity,
-      hubName: (process.env.CROSSBOARD_HUB_NAME ?? hostname()).slice(0, 64) || 'Crossboard',
+      hubName: (process.env.CROSSBOARD_HUB_NAME ?? hostname()).slice(0, 64) || 'Yoinkboard',
       registry,
       host: '0.0.0.0',
       port,
@@ -109,7 +114,7 @@ function viewState() {
 }
 function broadcast(): void {
   mainWin?.webContents.send('state', viewState());
-  tray?.setToolTip(`Crossboard · ${server.hub.connectedDeviceIds().length} connected${settings.pushMode ? ' · push mode ON' : ''}`);
+  tray?.setToolTip(`Yoinkboard · ${server.hub.connectedDeviceIds().length} connected${settings.pushMode ? ' · push mode ON' : ''}`);
 }
 
 // --------------------------------------------------------------------------------------------
@@ -226,7 +231,7 @@ function showMain(tab?: 'pair' | 'devices'): void {
       height: 640,
       minWidth: 380,
       minHeight: 520,
-      title: 'Crossboard',
+      title: 'Yoinkboard',
       backgroundColor: '#0E0B14',
       autoHideMenuBar: true,
       icon: join(appRoot, 'assets', 'icon.png'),
@@ -251,7 +256,7 @@ function showMain(tab?: 'pair' | 'devices'): void {
 }
 
 function buildTray(): void {
-  const icon = nativeImage.createFromPath(join(appRoot, 'assets', 'icon.png')).resize({ width: 16, height: 16 });
+  const icon = nativeImage.createFromPath(join(appRoot, 'assets', 'tray.png'));
   tray = new Tray(icon);
   const menu = () =>
     Menu.buildFromTemplate([
@@ -260,7 +265,7 @@ function buildTray(): void {
       { type: 'separator' },
       { label: 'Push mode (auto-copy)', type: 'checkbox', checked: settings.pushMode, click: (m) => setPushMode(m.checked) },
       { type: 'separator' },
-      { label: 'Quit Crossboard', click: () => app.quit() },
+      { label: 'Quit Yoinkboard', click: () => app.quit() },
     ]);
   tray.setContextMenu(menu());
   tray.on('click', () => showMain());

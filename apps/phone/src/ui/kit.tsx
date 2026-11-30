@@ -1,7 +1,8 @@
 // Small set of UI primitives shared by all phone screens.
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from './text';
 import { Icon, type IconName } from './icon';
 import { C, R } from './theme';
 

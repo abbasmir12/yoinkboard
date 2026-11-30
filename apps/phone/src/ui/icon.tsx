@@ -47,13 +47,19 @@ export function Icon({ name, size = 18, color = C.text2, strokeWidth = 1.75 }: {
   );
 }
 
-/** Brand mark: phone outline behind a filled clipboard card (same as desktop). */
+/** Brand mark (same geometry as assets/brand/brand.mjs and the desktop logo). */
 export function Logo({ size = 28, color = C.accent }: { size?: number; color?: string }) {
+  const ink = C.bg; // cut-outs use the app background colour
   return (
-    <Svg width={size} height={size} viewBox="0 0 32 32">
-      <Rect x={3.5} y={8} width={14} height={20.5} rx={3.5} fill="none" stroke={color} strokeWidth={2.2} />
-      <Rect x={12} y={3.5} width={16.5} height={16.5} rx={4} fill={color} />
-      <Path d="M16.5 10.5h7.5M16.5 14h4.5" stroke={C.bg} strokeWidth={2.1} strokeLinecap="round" />
+    <Svg width={size} height={size} viewBox="262 228 532 532">
+      <Rect x={296} y={255} width={329} height={480} rx={72} fill="none" stroke={color} strokeWidth={36} />
+      <Rect x={410} y={294} width={102} height={35} rx={17.5} fill={color} />
+      <Rect x={440} y={353} width={329} height={304} rx={62} fill={ink} />
+      <Rect x={544} y={321} width={129} height={96} rx={46} fill={ink} />
+      <Rect x={456} y={369} width={297} height={272} rx={46} fill={color} />
+      <Rect x={560} y={337} width={97} height={64} rx={30} fill={color} />
+      <Rect x={510} y={449} width={190} height={36} rx={18} fill={ink} />
+      <Rect x={510} y={521} width={190} height={36} rx={18} fill={ink} />
     </Svg>
   );
 }

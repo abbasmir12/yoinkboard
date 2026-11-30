@@ -57,7 +57,7 @@ export async function init(): Promise<void> {
 
 export async function pairFromUri(uri: string): Promise<void> {
   const p = decodePairingUri(uri.trim());
-  if (!p.ok) throw new Error(p.error.code === 'unsupported_version' ? 'This laptop runs a different Crossboard version.' : 'That is not a Crossboard pairing QR.');
+  if (!p.ok) throw new Error(p.error.code === 'unsupported_version' ? 'This laptop runs a different Yoinkboard version.' : 'That is not a Yoinkboard pairing QR.');
   if (Date.now() > p.value.expiresAt + 5000) throw new Error('This QR has expired. Show a new one on the laptop.');
   const key = await loadOrCreateKey();
   const hub = hubFromPayload(p.value);

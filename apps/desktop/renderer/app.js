@@ -42,7 +42,7 @@ function renderHeader() {
   s.replaceChildren(ic(n > 0 ? 'wifi' : 'wifiOff'), el('span', {}, n > 0 ? `${n} online` : state.devices.length ? 'Phones offline' : 'No phones'));
   const banners = [];
   if (state.hotkeyFailures.length) banners.push(el('div', { class: 'banner' }, ic('alert', 15), el('div', {}, `Another app is using ${state.hotkeyFailures.join(', ')}. Those shortcuts won't work until it releases them.`)));
-  if (state.pasteHelper === 'unavailable') banners.push(el('div', { class: 'banner' }, ic('alert', 15), el('div', {}, 'Automatic paste is unavailable here. Crossboard copies, you press Ctrl+V.')));
+  if (state.pasteHelper === 'unavailable') banners.push(el('div', { class: 'banner' }, ic('alert', 15), el('div', {}, 'Automatic paste is unavailable here. Yoinkboard copies, you press Ctrl+V.')));
   $('banners').replaceChildren(...banners);
 }
 
@@ -55,7 +55,7 @@ function renderDevices() {
         { class: 'empty' },
         el('div', { class: 'art' }, ic('phone', 28)),
         el('h3', {}, 'Pair your first phone'),
-        el('p', {}, 'Scan a QR code with the Crossboard app. It takes ten seconds.'),
+        el('p', {}, 'Scan a QR code with the Yoinkboard app. It takes ten seconds.'),
         el('button', { class: 'btn-primary', onclick: () => setTab('pair') }, ic('qr', 16), 'Show pairing code'),
       ),
     );
@@ -124,7 +124,7 @@ function renderPair() {
     el(
       'div',
       { class: 'steps' },
-      el('div', { class: 'st' }, el('span', { class: 'n' }, '1'), el('div', {}, 'Open Crossboard on your Android phone.')),
+      el('div', { class: 'st' }, el('span', { class: 'n' }, '1'), el('div', {}, 'Open Yoinkboard on your Android phone.')),
       el('div', { class: 'st' }, el('span', { class: 'n' }, '2'), el('div', {}, 'Tap ', el('b', {}, 'Scan QR'), ' and point it at this code.')),
       el('div', { class: 'st' }, el('span', { class: 'n' }, '3'), el('div', {}, 'Keep both on the same Wi-Fi.')),
     ),
@@ -158,7 +158,7 @@ function render() {
   $('assistant').classList.toggle('on', state.assistant);
   $('voice').classList.toggle('on', state.voice);
   $('aiDesc').textContent = state.aiReady ? 'Offer to analyze new items. Nothing is sent unless you say yes.' : 'Off: add CROSSBOARD_AI_API_KEY to .env and restart.';
-  $('helper').textContent = { ready: 'Shortcuts paste straight into the app you are typing in.', starting: 'Starting…', unavailable: 'Unavailable here. Crossboard copies, you press Ctrl+V.' }[state.pasteHelper];
+  $('helper').textContent = { ready: 'Shortcuts paste straight into the app you are typing in.', starting: 'Starting…', unavailable: 'Unavailable here. Yoinkboard copies, you press Ctrl+V.' }[state.pasteHelper];
 }
 
 $('push').addEventListener('click', () => cb.setPushMode(!state.pushMode));

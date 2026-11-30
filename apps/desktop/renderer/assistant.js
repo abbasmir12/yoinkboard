@@ -279,7 +279,7 @@ function startAnswer() {
   msg.className = 'msg-ai';
   const who = document.createElement('div');
   who.className = 'who';
-  who.append(ic('sparkle', 13), 'Crossboard');
+  who.append(ic('sparkle', 13), 'Yoinkboard');
   aiBody = document.createElement('div');
   aiBody.className = 'body streaming';
   const sk = document.createElement('div');

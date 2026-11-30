@@ -1,7 +1,8 @@
 // "Automatic" card: screenshots (A), power mode (D), and tips for the tile (B) and share menu (C).
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/text';
 
 import { CrossboardNative, type NativeStatus } from '../../modules/crossboard-native';
 import { startBackgroundSync } from '@/lib/store';
@@ -26,7 +27,7 @@ export function AutoSend() {
   if (!CrossboardNative || !s) {
     return (
       <Card>
-        <Row first icon="alert" title="Automatic sending unavailable" desc="It needs the Crossboard app build, not Expo Go." />
+        <Row first icon="alert" title="Automatic sending unavailable" desc="It needs the Yoinkboard app build, not Expo Go." />
       </Card>
     );
   }
@@ -89,12 +90,12 @@ export function AutoSend() {
           </Step>
           <View style={st.privacy}>
             <Icon name="shield" size={14} color={C.ok} />
-            <Text style={st.privacyText}>Crossboard only reads Android's "clipboard changed" signal from the system log. Log contents are never stored or sent.</Text>
+            <Text style={st.privacyText}>Yoinkboard only reads Android's "clipboard changed" signal from the system log. Log contents are never stored or sent.</Text>
           </View>
         </View>
       ) : null}
 
-      <Row icon="grid" title="Quick Settings tile" desc='Add "Send clipboard": swipe down twice → edit.' />
+      <Row icon="grid" title="Quick Settings tile" desc='Add "Send clipboard": swipe down twice, then edit.' />
       <Row icon="share" title="Share menu" desc='Choose "Send to laptop" from any app.' />
     </Card>
   );

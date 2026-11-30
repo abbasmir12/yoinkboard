@@ -2,7 +2,8 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Dimensions, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Dimensions, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { pairFromUri } from '@/lib/store';
@@ -39,7 +40,7 @@ export default function PairScreen() {
           <Icon name="camera" size={30} color={C.text} />
         </View>
         <Text style={st.permTitle}>Scan the code on your laptop</Text>
-        <Text style={st.permText}>Crossboard uses the camera only to read the pairing QR. Nothing is recorded.</Text>
+        <Text style={st.permText}>Yoinkboard uses the camera only to read the pairing QR. Nothing is recorded.</Text>
         <Button title="Allow camera" icon="camera" onPress={requestPermission} style={{ alignSelf: 'stretch', marginTop: 24 }} />
       </View>
     );
@@ -89,7 +90,7 @@ export default function PairScreen() {
 
       <View style={[st.top, { paddingTop: insets.top + 16 }]} pointerEvents="none">
         <Text style={st.title}>Pair with your laptop</Text>
-        <Text style={st.sub}>On the laptop: Crossboard → Pair</Text>
+        <Text style={st.sub}>On the laptop: Yoinkboard → Pair</Text>
       </View>
       {close}
 

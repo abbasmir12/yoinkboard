@@ -223,3 +223,26 @@ On Windows, the app starts `powershell -File crossboard-paste.ps1` once. The scr
 - OEM logcat formats differ, and the Infinix X670 is still untested. If no line matches, D does nothing and B and C still work.
 - Android shows its "Crossboard pasted from your clipboard" toast on every read.
 - `READ_LOGS` grants are lost on uninstall.
+
+## ADR-015: Public name Yoinkboard; internal codename crossboard
+**Status:** Accepted (2026-11-29)
+
+**Decision**
+Everything a user sees says **Yoinkboard**: app names, window and tray, notifications, spoken lines, README and docs. Identifiers keep **crossboard**:
+- Android package dev.crossboard.phone
+- the crossboard://pair URI
+- the @crossboard/* workspace packages
+- CROSSBOARD_* env vars
+- the Noise protocol label Crossboard_XK_...
+- the Electron userData folder Crossboard, pinned with pp.setPath
+
+**Why**
+- Renaming identifiers would force a reinstall, re-pairing and re-granting READ_LOGS on the phone.
+- It would break the handshake fixed-vector test.
+- It would move the data folder that the privacy-guard hook protects.
+- Users never see any of these.
+
+**Name check (2026-11-29)**
+- No app or project named Yoinkboard was found.
+- Related: the Yoink drag-and-drop shelf app for Mac/iOS (Eternal Storms Software) shares the root word. That is acceptable for the hackathon; revisit before any commercial launch.
+- Rejected because already taken in the clipboard space: AirPaste, AirClip, ClipAir, YoinkIt.

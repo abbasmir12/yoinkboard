@@ -1,9 +1,11 @@
 ---
 inclusion: always
 ---
-# Product: Crossboard
+# Product: Yoinkboard
 
-Crossboard moves what you copy or screenshot on an **Android phone** to your **laptop** in about a second, end-to-end encrypted over the local network. It also understands the item and suggests one useful action.
+> Public name **Yoinkboard** (since 2026-11-29). Internal codename **crossboard** stays in identifiers: package ids, `crossboard://` URIs, `@crossboard/*` packages, env vars `CROSSBOARD_*`, the protocol label and data folders (ADR-015). Use "Yoinkboard" in anything a user sees; never rename identifiers.
+
+Yoinkboard moves what you copy or screenshot on an **Android phone** to your **laptop** in about a second, end-to-end encrypted over the local network. It also understands the item and suggests one useful action.
 
 ## Users
 Students, remote workers and developers who move snippets, links, screenshots and error messages from phone to laptop many times a day.

@@ -67,7 +67,7 @@ class SyncService : Service() {
     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (Build.VERSION.SDK_INT >= 26) {
       nm.createNotificationChannel(NotificationChannel(CHANNEL, "Background sync", NotificationManager.IMPORTANCE_MIN).apply {
-        description = "Keeps Crossboard connected to your laptop"
+        description = "Keeps Yoinkboard connected to your laptop"
         setShowBadge(false)
       })
     }
@@ -89,7 +89,7 @@ class SyncService : Service() {
     if (power?.isRunning == true) parts += "copied text"
     val text = if (parts.isEmpty()) "Connected to your laptop" else "Auto-sending ${parts.joinToString(" + ")}"
     val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
-    return b.setContentTitle("Crossboard")
+    return b.setContentTitle("Yoinkboard")
       .setContentText(text)
       .setSmallIcon(android.R.drawable.ic_menu_upload)
       .setOngoing(true)

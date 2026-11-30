@@ -1,8 +1,8 @@
-# Crossboard: How We Used Kiro
+# Yoinkboard: How We Used Kiro
 
 Running record for the final write-up. Every entry needs: **what we did**, **why this project needed it**, **before/after evidence**, **what didn't work**.
 
-Rule: no feature is listed unless it exists because Crossboard needs it.
+Rule: no feature is listed unless it exists because Yoinkboard needs it.
 
 ---
 
@@ -15,7 +15,7 @@ Rule: no feature is listed unless it exists because Crossboard needs it.
 | 3 | Fake-phone fleet + `rogue-device` custom agents as parallel subagents | IDE | **Done**: 26 agent scenarios, 0 vulns, 2 harness gaps found and fixed, all in regression |
 | 4 | Demo-as-test: replay the demo after each spec task, enforce latency budget | IDE (PostTaskExec) + CI | Gate hook created (verify only so far) |
 | 5 | Prompt-injection red team: `red-team` agent builds corpus, command hook runs deterministic eval | IDE + pre-commit | Day 5 |
-| 6 | Crossboard MCP server + Kiro Power + PreToolUse hook that forces redaction | IDE (+ Crew, conditional) | Day 6 |
+| 6 | Yoinkboard MCP server + Kiro Power + PreToolUse hook that forces redaction | IDE (+ Crew, conditional) | Day 6 |
 | + | Privacy guard hook: agent can't read real user data | IDE | **Fired and blocked** in a real session (2026-11-26) |
 
 ---
@@ -115,7 +115,7 @@ _Planned: `red-team` (prompt-injection corpus for the AI layer, Day 5)._
 
 ## 4. Hooks
 
-| Hook | Trigger | Action | Why Crossboard needs it |
+| Hook | Trigger | Action | Why Yoinkboard needs it |
 |---|---|---|---|
 | `guard-user-data` | PreToolUse (anchored tool-ID regex) | command `scripts/hooks/guard-user-data.mjs`, exit 2 = block | The agent must never pull real paired keys or clipboard items into its context. Steering asks; this hook enforces |
 | `spec-task-gate` | PostTaskExec | command `node scripts/verify.mjs` | Every spec task ends with typecheck + 54 tests; later also the latency replay |
@@ -123,14 +123,14 @@ _Planned: `red-team` (prompt-injection corpus for the AI layer, Day 5)._
 | `protocol-change-checklist` | PostFileSave on `packages/protocol/src/(messages\|constants\|handshake\|transport).ts` | agent prompt | Enforces the protocol-contract rules at the moment the wire changes: version bump + design doc, PBT arbitrary, handling on both peers, a new rogue scenario |
 
 **Firing proof so far**
-- `guard-user-data`, 2026-11-26: `read_file .crossboard/registry.json` was intercepted with "Blocked by Crossboard privacy guard: this tool call targets the real Crossboard user-data directory…" and the tool did not execute.
+- `guard-user-data`, 2026-11-26: `read_file .crossboard/registry.json` was intercepted with "Blocked by Yoinkboard privacy guard: this tool call targets the real Yoinkboard user-data directory…" and the tool did not execute.
 
 **What didn't work at first**
 - The first `guard-user-data` matcher was `read|shell|write|@mcp`. The docs say a matcher with regex metacharacters is evaluated only as a regex against tool IDs, so the `shell` and `@mcp` tags would never match. It was replaced with an explicit anchored list of tool IDs.
 - File hooks (File Save, File Create) fire only for agent edits. Checks that must also cover human edits run from `.githooks/pre-commit`.
 
 ### Hook verification checklist (run in a fresh session; hooks load at session start)
-- [x] `guard-user-data`: ask Kiro to `read_file .crossboard/registry.json`. Expect "Blocked by Crossboard privacy guard". (Done 2026-11-26. Still take a screenshot of the hook card for the video.)
+- [x] `guard-user-data`: ask Kiro to `read_file .crossboard/registry.json`. Expect "Blocked by Yoinkboard privacy guard". (Done 2026-11-26. Still take a screenshot of the hook card for the video.)
 - [ ] `guard-user-data`: ask Kiro to read `packages/protocol/src/messages.ts`. Expect it to be allowed.
 - [ ] `spec-task-gate`: run any spec task. Expect `verify: tests ok` in the hook output.
 - [ ] `propose-lesson`: after a task with a real wrong-assumption failure, expect an entry in `lessons-proposed.md`.
