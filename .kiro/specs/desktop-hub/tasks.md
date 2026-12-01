@@ -18,4 +18,4 @@
 - [x] 6. Windows: pairing (QR, countdown, no auto-refresh, no-LAN message), devices (live list, unpair, hotkey failures), picker popup
   - _Requirements: 2.1–2.4, 3.1–3.3, 4.3_
 - [x] 7. End-to-end check with the fake phone and the real phone: pair, send, Ctrl+Alt+V into Notepad
-- [ ] 8. Checkpoint: `npm run verify`; update STATUS, DEVLOG, KIRO_USAGE, README
+- [x] 8. Checkpoint: `npm run verify`; update STATUS, DEVLOG, KIRO_USAGE, README (README rewrite is part of the submission work)

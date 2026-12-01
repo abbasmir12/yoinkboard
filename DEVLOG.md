@@ -249,3 +249,21 @@ The machine part met the 150 ms budget on the second paste, but not on the first
 2. A Kiro permission rule blocks the agent from writing `.kiro/settings/`. The user created `mcp.json` by hand. That is a sensible guard: an agent shouldn't be able to add MCP servers to its own config.
 3. The refusal said "a API key". Articles now come from a fixed table per category (a vowel rule would give "an one-time code").
 4. OCR reads article text cleanly but turns the phone's status bar into junk. That's acceptable, because the agent also gets the image.
+
+## 2026-12-01: AI provider settings and link actions
+
+**AI provider in Settings (ADR-016).** OpenRouter (default), Ollama (local) or any OpenAI-compatible endpoint: base URL, key, model and decision model, with Test and a model list. Changes apply without a restart. The key is encrypted with `safeStorage`, never sent to the renderer, and reused only for the same host (P2). Properties P1–P5.
+
+**Link actions (spec `link-actions`).** A copied YouTube or website link is detected locally and gets its own popup: Open (default browser), Summarise (OpenRouter `openrouter:web_search` server tool), mic, Not now. The decision model learns only "YouTube link" or "website link", never the URL. Properties L1–L5.
+
+**Verified with the real phone** (copied in the phone's apps, sent by power mode, answered by voice)
+| Item | Popup | Decision model | Result |
+|---|---|---|---|
+| YouTube link | 10 ms | `open`, 3157 ms | Opened in the browser |
+| Website link | 4.7 ms | `open`, 1084 ms | Opened in the browser |
+
+Web search answer for a public page: first token 3.9 s, total 4.3 s (gemini-2.5-flash-lite).
+
+**What failed**
+- The first link popup squeezed four buttons into one row ("Open in browser" and "Not now" wrapped). Fixed with shorter labels and an icon-only mic when Summarise is shown, found through UI snapshot mode.
+- Marking spec tasks with a `node -e` one-liner inside a double-quoted PowerShell string: PowerShell expanded `$1` in the replacement, so the text was silently dropped. Reverted with git and redone from a script file (same family as L-005).

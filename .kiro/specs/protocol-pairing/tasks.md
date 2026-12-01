@@ -59,5 +59,5 @@
 Tasks marked `*` are property-based test tasks.
 
 ## Follow-ups found during implementation
-- [ ] Measure handshake and 2 MB encrypt time in Hermes on a real phone (Node baseline: 9 ms and 52 ms)
-- [ ] Verify `TextDecoder({ fatal: true })` and `crypto.getRandomValues` (via `expo-crypto`) exist in Hermes on Expo SDK 58
+- [x] Measure handshake and 2 MB encrypt time in Hermes on a real phone (Node baseline: 9 ms and 52 ms) (release build: 268 ms and 3410 ms; DEVLOG 2026-11-28)
+- [x] Verify `TextDecoder({ fatal: true })` and `crypto.getRandomValues` (via `expo-crypto`) exist in Hermes on Expo SDK 58 (not relied on: protocol uses a pure-JS strict utf8Decode, and getRandomValues is polyfilled from expo-crypto; pairing works on the device)
