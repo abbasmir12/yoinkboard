@@ -17,12 +17,37 @@ export class AiError extends Error {
 }
 
 function headers(c: AiConfig): Record<string, string> {
-  const h: Record<string, string> = { 'Content-Type': 'application/json', Authorization: `Bearer ${c.apiKey}` };
+  // Local servers (Ollama, LM Studio) need no key: send no Authorization header at all.
+  const h: Record<string, string> = { 'Content-Type': 'application/json', ...(c.apiKey ? { Authorization: `Bearer ${c.apiKey}` } : {}) };
   if (isOpenRouter(c)) {
     h['HTTP-Referer'] = 'https://github.com/crossboard';
-    h['X-Title'] = 'Crossboard';
+    h['X-Title'] = 'Yoinkboard';
   }
   return h;
+}
+
+/** Model ids from GET {baseUrl}/models (OpenAI-compatible). Used only to suggest names in Settings. */
+export async function listModels(c: AiConfig, timeoutMs = 6000): Promise<string[]> {
+  const res = await fetch(`${c.baseUrl}/models`, { headers: headers(c), signal: AbortSignal.timeout(timeoutMs) });
+  if (!res.ok) throw new AiError(`HTTP ${res.status}`, res.status);
+  const j = (await res.json()) as { data?: { id?: unknown }[]; models?: { name?: unknown }[] };
+  const ids = (j.data ?? []).map((m) => m.id).concat((j.models ?? []).map((m) => m.name));
+  return [...new Set(ids.filter((x): x is string => typeof x === 'string' && x.length <= 200))].sort().slice(0, 1000);
+}
+
+/** One tiny request with no user content, to check base URL, key and model together. */
+export async function testConnection(c: AiConfig, timeoutMs = 15000): Promise<{ ok: true; ms: number; model: string } | { ok: false; error: string }> {
+  const t0 = performance.now();
+  try {
+    const res = await post(c, { model: c.model, messages: [{ role: 'user', content: 'Reply with: OK' }], max_tokens: 5, temperature: 0 }, AbortSignal.timeout(timeoutMs));
+    const j = (await res.json()) as { model?: string };
+    return { ok: true, ms: Math.round(performance.now() - t0), model: j.model ?? c.model };
+  } catch (e) {
+    const err = e as Error;
+    if (err.name === 'TimeoutError') return { ok: false, error: 'No answer in 15 s.' };
+    if (err instanceof AiError) return { ok: false, error: err.message };
+    return { ok: false, error: "Can't reach that address. Is the server running?" };
+  }
 }
 
 async function post(c: AiConfig, body: object, signal: AbortSignal): Promise<Response> {

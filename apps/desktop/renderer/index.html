@@ -70,6 +70,33 @@
           </div>
         </div>
 
+        <div class="section-label">AI provider</div>
+        <div class="list ai-card">
+          <div class="seg" id="aiProviders" role="tablist" aria-label="AI provider">
+            <button data-provider="openrouter" role="tab">OpenRouter</button>
+            <button data-provider="ollama" role="tab">Ollama (local)</button>
+            <button data-provider="custom" role="tab">Custom</button>
+          </div>
+          <p class="ai-hint" id="aiHint"></p>
+          <label class="field"><span>Base URL</span><input id="aiBase" type="url" spellcheck="false" autocomplete="off" placeholder="https://api.example.com/v1" /></label>
+          <label class="field" id="aiKeyField">
+            <span>API key <em id="aiKeyState"></em></span>
+            <input id="aiKey" type="password" spellcheck="false" autocomplete="off" placeholder="Paste your key" />
+          </label>
+          <label class="field">
+            <span>Model <button class="link" id="aiLoadModels" type="button">Show available models</button></span>
+            <input id="aiModel" list="aiModelList" spellcheck="false" autocomplete="off" placeholder="model id" />
+            <datalist id="aiModelList"></datalist>
+          </label>
+          <label class="field"><span>Decision model <em>optional, a small cheap model</em></span><input id="aiDecision" list="aiModelList" spellcheck="false" autocomplete="off" placeholder="Same as the model" /></label>
+          <div class="ai-actions">
+            <div class="ai-status" id="aiStatus"></div>
+            <button class="btn-ghost" id="aiReset" type="button" title="Forget these settings and the saved key">Reset</button>
+            <button class="btn-secondary" id="aiTest" type="button">Test</button>
+            <button class="btn-primary" id="aiSave" type="button">Save</button>
+          </div>
+        </div>
+
         <div class="section-label">Coding agents</div>
         <div class="list">
           <div class="row">
@@ -89,7 +116,7 @@
 
         <div class="privacy">
           <i data-icon="shield" data-size="15"></i>
-          <div>Phone ↔ laptop traffic stays on your Wi-Fi, end-to-end encrypted. Your voice is transcribed locally. When you say yes, a short note of what you said goes to a small model to understand you; the item itself goes to your AI provider only if it doesn't look like a password, code, card or key. With coding agents on, an item you let the agent fetch goes to that agent's AI provider, after the same check. Item contents are never logged.</div>
+          <div>Phone ↔ laptop traffic stays on your Wi-Fi, end-to-end encrypted. Your voice is transcribed locally. When you say yes, a short note of what you said goes to a small model to understand you; the item itself goes to the AI provider you chose above only if it doesn't look like a password, code, card or key. With Ollama or another local server, nothing leaves your computer. With coding agents on, an item you let the agent fetch goes to that agent's AI provider, after the same check. Item contents are never logged.</div>
         </div>
       </section>
     </main>

@@ -3,6 +3,14 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const CHANNELS = ['state', 'tab', 'paired', 'pairing-error', 'popup', 'assistant'];
 
+// Only plain strings cross the bridge; main validates them again (zod). `key` undefined = keep the stored key.
+const aiForm = (f) => {
+  const s = (v, n) => String(v ?? '').slice(0, n);
+  const out = { provider: s(f?.provider, 20), baseUrl: s(f?.baseUrl, 300), model: s(f?.model, 200), decisionModel: s(f?.decisionModel, 200) };
+  if (typeof f?.key === 'string') out.key = f.key.slice(0, 500);
+  return out;
+};
+
 contextBridge.exposeInMainWorld('crossboard', {
   getState: () => ipcRenderer.invoke('state:get'),
   newPairing: () => ipcRenderer.invoke('pair:new'),
@@ -10,6 +18,13 @@ contextBridge.exposeInMainWorld('crossboard', {
   setPushMode: (on) => ipcRenderer.invoke('settings:pushMode', on === true),
   setSetting: (key, on) => ipcRenderer.invoke('settings:set', String(key), on === true),
   copyAgentConfig: () => ipcRenderer.invoke('agents:copyConfig'),
+  ai: {
+    get: () => ipcRenderer.invoke('ai:get'),
+    save: (form) => ipcRenderer.invoke('ai:save', aiForm(form)),
+    test: (form) => ipcRenderer.invoke('ai:test', aiForm(form)),
+    models: (form) => ipcRenderer.invoke('ai:models', aiForm(form)),
+    reset: () => ipcRenderer.invoke('ai:reset'),
+  },
   choose: (deviceId) => ipcRenderer.invoke('picker:choose', String(deviceId)),
   cancel: () => ipcRenderer.invoke('picker:cancel'),
   on: (channel, fn) => {

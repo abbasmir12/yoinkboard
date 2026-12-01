@@ -159,7 +159,7 @@ function render() {
   $('voice').classList.toggle('on', state.voice);
   $('agents').classList.toggle('on', state.agents);
   $('agentsCfg').classList.toggle('hidden', !state.agents);
-  $('aiDesc').textContent = state.aiReady ? 'Offer to analyze new items. Nothing is sent unless you say yes.' : 'Off: add CROSSBOARD_AI_API_KEY to .env and restart.';
+  $('aiDesc').textContent = state.aiReady ? 'Offer to analyze new items. Nothing is sent unless you say yes.' : 'Off: choose an AI provider below.';
   $('helper').textContent = { ready: 'Shortcuts paste straight into the app you are typing in.', starting: 'Starting…', unavailable: 'Unavailable here. Yoinkboard copies, you press Ctrl+V.' }[state.pasteHelper];
 }
 
@@ -167,6 +167,90 @@ $('push').addEventListener('click', () => cb.setPushMode(!state.pushMode));
 $('assistant').addEventListener('click', () => cb.setSetting('assistant', !state.assistant));
 $('voice').addEventListener('click', () => cb.setSetting('voice', !state.voice));
 $('agents').addEventListener('click', () => cb.setSetting('agents', !state.agents));
+
+// ---- AI provider (ADR-016). The saved key never reaches this window; we only learn hasKey. -----
+let aiInfo = null;
+let aiTab = 'openrouter';
+
+function aiActiveLine(v) {
+  if (!v.enabled) return { text: 'AI is off until you save a working provider.', cls: '' };
+  const where = v.local ? 'stays on this computer or network' : `goes to ${v.host}`;
+  return { text: `In use: ${v.model}. An item you approve ${where}.`, cls: 'ok' };
+}
+
+function setAiStatus(text, cls = '') {
+  const s = $('aiStatus');
+  s.className = `ai-status ${cls}`;
+  s.textContent = text;
+}
+
+function fillAi(tab) {
+  aiTab = tab;
+  const v = aiInfo.view;
+  const p = aiInfo.presets[tab];
+  for (const b of document.querySelectorAll('#aiProviders button')) b.classList.toggle('active', b.dataset.provider === tab);
+  const saved = v.provider === tab;
+  $('aiHint').textContent = p.hint;
+  $('aiBase').value = saved ? v.baseUrl : p.baseUrl;
+  $('aiModel').value = saved ? v.model : p.model;
+  $('aiDecision').value = saved ? v.decisionModel : '';
+  $('aiKey').value = '';
+  $('aiKeyField').classList.toggle('hidden', tab === 'ollama');
+  const keySaved = saved && v.hasKey;
+  $('aiKeyState').textContent = keySaved ? 'saved' : p.needsKey ? 'required' : 'optional';
+  $('aiKeyState').className = keySaved ? 'ok' : '';
+  $('aiKey').placeholder = keySaved ? '•••••••• saved. Leave empty to keep it' : p.needsKey ? 'Paste your key' : 'Only if your server needs one';
+  $('aiModelList').replaceChildren();
+  const line = aiActiveLine(v);
+  setAiStatus(line.text, line.cls);
+}
+
+const aiForm = () => {
+  const f = { provider: aiTab, baseUrl: $('aiBase').value, model: $('aiModel').value, decisionModel: $('aiDecision').value };
+  if ($('aiKey').value.trim()) f.key = $('aiKey').value.trim();
+  return f;
+};
+
+async function loadAiSettings() {
+  aiInfo = await cb.ai.get();
+  fillAi(aiInfo.view.provider);
+  if (!aiInfo.canStoreKey) setAiStatus('This system cannot encrypt keys, so keys cannot be saved here.', 'err');
+}
+
+for (const b of document.querySelectorAll('#aiProviders button')) b.addEventListener('click', () => fillAi(b.dataset.provider));
+
+$('aiTest').addEventListener('click', async () => {
+  setAiStatus('Testing…');
+  const r = await cb.ai.test(aiForm());
+  setAiStatus(r.ok ? `Works: ${r.model} answered in ${r.ms} ms.` : r.error, r.ok ? 'ok' : 'err');
+});
+
+$('aiSave').addEventListener('click', async () => {
+  setAiStatus('Saving…');
+  const r = await cb.ai.save(aiForm());
+  if (!r.ok) return setAiStatus(r.error, 'err');
+  aiInfo.view = r.view;
+  fillAi(r.view.provider);
+  setAiStatus(r.view.enabled ? 'Saved. The assistant uses it right away.' : 'Saved, but AI stays off: add the API key.', r.view.enabled ? 'ok' : 'err');
+});
+
+$('aiReset').addEventListener('click', async () => {
+  if (!confirm('Forget the AI provider settings and the saved key? Yoinkboard falls back to .env if you have one.')) return;
+  const r = await cb.ai.reset();
+  aiInfo.view = r.view;
+  fillAi(r.view.provider);
+});
+
+$('aiLoadModels').addEventListener('click', async () => {
+  setAiStatus('Loading models…');
+  const r = await cb.ai.models(aiForm());
+  if (!r.ok) return setAiStatus(r.error, 'err');
+  $('aiModelList').replaceChildren(...r.models.map((m) => el('option', { value: m })));
+  setAiStatus(`${r.models.length} models found. Start typing in Model to pick one.`, 'ok');
+  $('aiModel').focus();
+});
+
+void loadAiSettings();
 $('copyCfg').addEventListener('click', () => cb.copyAgentConfig());
 cb.on('state', (s) => ((state = s), render()));
 cb.on('tab', (t) => setTab(t));

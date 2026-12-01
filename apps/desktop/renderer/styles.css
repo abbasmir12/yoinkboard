@@ -143,3 +143,25 @@ body.popup { background: transparent; padding: 8px; }
 .pick .pm { color: var(--muted); font-size: 12px; display: flex; gap: 5px; align-items: center; }
 .notice { display: flex; gap: 10px; align-items: center; padding: 12px 14px; font-weight: 550; }
 .notice .ic { color: var(--text-2); }
+
+/* ---------- AI provider form ---------- */
+.ai-card { padding: 14px; display: grid; gap: 12px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; }
+.seg button { padding: 8px 6px; border-radius: 8px; color: var(--muted); font-weight: 600; font-size: 12.5px; transition: background .15s, color .15s; }
+.seg button:hover { color: var(--text); }
+.seg button.active { background: var(--surface-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+.ai-hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.field { display: grid; gap: 6px; }
+.field > span { display: flex; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.field em { font-style: normal; font-weight: 500; color: var(--muted); }
+.field em.ok { color: var(--ok); }
+.field input { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font: inherit; font-family: var(--mono); font-size: 12.5px; user-select: text; }
+.field input:focus { border-color: color-mix(in srgb, var(--accent) 60%, transparent); outline: none; }
+.field input::placeholder { color: var(--muted); }
+.link { margin-left: auto; color: var(--text-2); font-size: 11.5px; font-weight: 550; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+.link:hover { color: var(--text); }
+.ai-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.ai-status { flex: 1 0 100%; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.ai-status:empty { display: none; }
+.ai-status.ok { color: var(--ok); }
+.ai-status.err { color: var(--warn); }

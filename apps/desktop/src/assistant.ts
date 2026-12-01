@@ -29,7 +29,8 @@ export interface AssistantDeps {
   readonly appRoot: string;
   readonly hub: () => Hub;
   readonly ml: MlWorker;
-  readonly ai: AiConfig;
+  /** Read on every use, so a provider change in Settings applies without a restart. */
+  readonly ai: () => AiConfig;
   readonly settings: () => { voice: boolean; assistant: boolean };
   readonly log: (o: object) => void;
 }
@@ -140,7 +141,7 @@ export class Assistant {
       item: { kind: item.kind, size: item.size, source: item.source, preview: this.preview(item) },
       question,
       voice: this.d.settings().voice,
-      aiReady: this.d.ai.enabled,
+      aiReady: this.d.ai().enabled,
     });
     this.d.log({ type: 'assistant.prompt', itemId: item.itemId, kind: item.kind, popup_ms: +(performance.now() - this.s.startedAt).toFixed(1) });
     this.armDismiss();
@@ -218,12 +219,12 @@ export class Assistant {
   /** Decision model: metadata + transcript ONLY (Req 3.1). Falls back locally (Req 3.3). */
   private async decide(s: Session, transcript: string): Promise<Decision> {
     const local = fallbackDecision(transcript);
-    if (!this.d.ai.enabled) return local;
+    if (!this.d.ai().enabled) return local;
     const first = s.items[0]!;
     const req = buildDecisionRequest({ kind: first.kind, source: first.source, deviceName: s.deviceName, question: s.question, transcript });
     try {
-      const r = await chatJson(this.d.ai, {
-        model: this.d.ai.decisionModel,
+      const r = await chatJson(this.d.ai(), {
+        model: this.d.ai().decisionModel,
         messages: [
           { role: 'system', content: req.system },
           { role: 'user', content: req.user },
@@ -252,8 +253,8 @@ export class Assistant {
   private async gate(): Promise<void> {
     const s = this.s;
     if (!s) return;
-    if (!this.d.ai.enabled) {
-      this.send('blocked', { reason: 'AI is off. Add CROSSBOARD_AI_API_KEY to .env and restart to enable it.' });
+    if (!this.d.ai().enabled) {
+      this.send('blocked', { reason: 'AI is off. Choose a provider in Yoinkboard Settings, under AI provider.' });
       return this.event({ type: 'gate', ok: false });
     }
     const first = s.items[0]!;
@@ -295,7 +296,7 @@ export class Assistant {
     let full = '';
     const messages: ChatMessage[] = [{ role: 'system', content: ANALYSIS_SYSTEM }, { role: 'user', content: this.composite(s) }, ...s.history];
     try {
-      const r = await chatStream(this.d.ai, {
+      const r = await chatStream(this.d.ai(), {
         messages,
         maxTokens: 900,
         signal: s.abort.signal,

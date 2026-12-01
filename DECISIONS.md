@@ -246,3 +246,12 @@ Everything a user sees says **Yoinkboard**: app names, window and tray, notifica
 - No app or project named Yoinkboard was found.
 - Related: the Yoink drag-and-drop shelf app for Mac/iOS (Eternal Storms Software) shares the root word. That is acceptable for the hackathon; revisit before any commercial launch.
 - Rejected because already taken in the clipboard space: AirPaste, AirClip, ClipAir, YoinkIt.
+
+## ADR-016: AI provider chosen in Settings (2026-12-01)
+**Context:** the AI provider, key and model came only from `.env`, so changing them meant editing a file and restarting. Users also want local models (Ollama) so nothing leaves the computer.
+**Decision:** Settings → AI provider offers OpenRouter (default), Ollama (local) and Custom (any OpenAI-compatible base URL). Base URL, model and optional decision model live in `settings.json`. The key is stored separately, encrypted with Electron `safeStorage` (DPAPI on Windows), and never sent to a renderer or logged. Changes apply immediately, with no restart.
+- https is required except for this machine and private networks (local LLM servers).
+- A saved key is reused only for the same host, so editing the URL can never send an OpenRouter key to another server (property P2).
+- "Test" sends one tiny request with no user content. "Show available models" uses `GET /models`.
+- `.env` still works when nothing is saved in Settings.
+**Rejected:** storing the key in `settings.json` in plain text, or showing it back in the form.

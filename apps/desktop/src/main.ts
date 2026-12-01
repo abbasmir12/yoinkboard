@@ -12,7 +12,21 @@ import { decidePaste, type PickerCandidate } from './core/paste-action.js';
 import { DEFAULT_SETTINGS, parseSettings, serializeSettings, type Settings } from './core/settings.js';
 import { buildViewState } from './core/view-state.js';
 import { PasteHelper, type HelperStatus } from './paste-helper.js';
-import { aiConfigFromEnv, type AiConfig } from '@crossboard/ai';
+import {
+  PRESETS,
+  aiConfigFromEnv,
+  aiConfigFromProfile,
+  keyFor,
+  listModels,
+  providerForUrl,
+  publicView,
+  testConnection,
+  validateSave,
+  type AiConfig,
+  type AiProfile,
+  type AiPublicView,
+} from '@crossboard/ai';
+import { AiKeyStore } from './ai-key-store.js';
 import { Assistant } from './assistant.js';
 import { AgentBridge } from './agent-bridge.js';
 import { loadEnvFile } from './env.js';
@@ -37,6 +51,9 @@ let helperStatus: HelperStatus = 'starting';
 let advertised: string | null = null;
 let pairing: { qr: string; expiresAt: number; address: string } | null = null;
 let ai: AiConfig;
+let aiView: AiPublicView;
+let env: Record<string, string | undefined> = {};
+let keyStore: AiKeyStore;
 let ml: MlWorker;
 let assistant: Assistant | null = null;
 let bridge: AgentBridge | null = null;
@@ -297,6 +314,88 @@ ipcMain.handle('settings:set', async (_e, key: unknown, on: unknown) => {
   if (key === 'agents') await syncBridge();
   broadcast();
 });
+// ---- AI provider (ADR-016). The key never leaves the main process. --------------------------
+function envFallbacks(): string[] {
+  return (env.CROSSBOARD_AI_FALLBACK_MODELS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+}
+
+/** Active key: the encrypted store if it exists (even if emptied on purpose), else .env. */
+function currentKey(baseUrl: string): string {
+  const stored = keyStore.load();
+  if (stored) return keyFor({ baseUrl, key: undefined }, stored);
+  return keyFor({ baseUrl, key: undefined }, { baseUrl: env.CROSSBOARD_AI_BASE_URL?.trim() || PRESETS.openrouter.baseUrl, key: env.CROSSBOARD_AI_API_KEY ?? '' });
+}
+
+function loadAi(): void {
+  let profile: AiProfile;
+  let source: AiPublicView['source'];
+  if (settings.ai) {
+    profile = settings.ai;
+    ai = aiConfigFromProfile(profile, currentKey(profile.baseUrl), envFallbacks());
+    source = 'settings';
+  } else {
+    ai = aiConfigFromEnv(env);
+    profile = { provider: providerForUrl(ai.baseUrl), baseUrl: ai.baseUrl, model: ai.model, decisionModel: ai.decisionModel === ai.model ? '' : ai.decisionModel };
+    source = ai.apiKey ? 'env' : 'default';
+  }
+  aiView = publicView(profile, ai, source);
+  log({ type: 'ai.config', enabled: ai.enabled, provider: profile.provider, host: aiView.host, model: ai.model, decisionModel: ai.decisionModel, source });
+}
+
+/** Config for the Settings form's unsaved values (Test / model list). Reuses the stored key only for the same host. */
+function draftConfig(input: unknown): { ok: true; cfg: AiConfig } | { ok: false; error: string } {
+  const v = validateSave(input);
+  if (!v.ok) return v;
+  const key = v.key !== undefined ? v.key : currentKey(v.profile.baseUrl);
+  return { ok: true, cfg: aiConfigFromProfile(v.profile, key) };
+}
+
+ipcMain.handle('ai:get', () => ({ view: aiView, presets: PRESETS, canStoreKey: keyStore.available }));
+ipcMain.handle('ai:save', (_e, input: unknown) => {
+  const v = validateSave(input);
+  if (!v.ok) return { ok: false, error: v.error };
+  try {
+    // Keep the current key only for the same host (keyFor gives '' after a host change). Storing '' on
+    // purpose means "no key", so a .env key is never silently reused for a new endpoint.
+    const key = v.key !== undefined ? v.key : currentKey(v.profile.baseUrl);
+    keyStore.save({ baseUrl: v.profile.baseUrl, key });
+  } catch (e) {
+    return { ok: false, error: String((e as Error).message).slice(0, 160) };
+  }
+  settings = { ...settings, ai: v.profile };
+  writeFileSync(settingsFile, serializeSettings(settings));
+  loadAi();
+  broadcast();
+  return { ok: true, view: aiView };
+});
+ipcMain.handle('ai:test', async (_e, input: unknown) => {
+  const d = draftConfig(input);
+  if (!d.ok) return { ok: false, error: d.error };
+  const r = await testConnection(d.cfg);
+  log({ type: 'ai.test', host: new URL(d.cfg.baseUrl).hostname, model: d.cfg.model, ok: r.ok, ms: r.ok ? r.ms : undefined });
+  return r;
+});
+ipcMain.handle('ai:models', async (_e, input: unknown) => {
+  const form = { ...(typeof input === 'object' && input ? (input as Record<string, unknown>) : {}) };
+  if (!form.model) form.model = 'placeholder'; // listing models doesn't need one yet
+  const d = draftConfig(form);
+  if (!d.ok) return { ok: false, error: d.error, models: [] };
+  try {
+    return { ok: true, models: await listModels(d.cfg) };
+  } catch {
+    return { ok: false, error: "Couldn't load the model list.", models: [] };
+  }
+});
+ipcMain.handle('ai:reset', () => {
+  keyStore.clear();
+  const { ai: _drop, ...rest } = settings;
+  settings = rest;
+  writeFileSync(settingsFile, serializeSettings(settings));
+  loadAi();
+  broadcast();
+  return { ok: true, view: aiView };
+});
+
 ipcMain.handle('agents:copyConfig', async () => {
   await clipboard.writeText(JSON.stringify(mcpConfig(), null, 2));
   notice('MCP config copied');
@@ -356,14 +455,14 @@ app.whenReady().then(async () => {
   };
   helper.start();
   await startHub();
-  // AI config: env vars, then .env (dev: repo root; installed: userData). The key is never logged.
-  const env = { ...loadEnvFile([process.env.CROSSBOARD_ENV_FILE ?? '', join(repoRoot, '.env'), join(app.getPath('userData'), '.env')].filter(Boolean)), ...process.env };
-  ai = aiConfigFromEnv(env);
-  log({ type: 'ai.config', enabled: ai.enabled, model: ai.model, decisionModel: ai.decisionModel });
+  // AI config: Settings (ADR-016) first; otherwise env vars, then .env (dev: repo root; installed: userData).
+  env = { ...loadEnvFile([process.env.CROSSBOARD_ENV_FILE ?? '', join(repoRoot, '.env'), join(app.getPath('userData'), '.env')].filter(Boolean)), ...process.env };
+  keyStore = new AiKeyStore(join(app.getPath('userData'), 'ai-key.bin'));
+  loadAi();
   const modelDir = process.env.CROSSBOARD_MODEL_DIR ?? join(repoRoot, '.cache', 'models');
   ml = new MlWorker(join(appRoot, 'ml-worker.mjs'), modelDir);
   ml.start();
-  assistant = new Assistant({ appRoot, hub: () => server.hub, ml, ai, settings: () => settings, log });
+  assistant = new Assistant({ appRoot, hub: () => server.hub, ml, ai: () => ai, settings: () => settings, log });
   bridge = new AgentBridge({ hub: () => server.hub, ml, file: bridgeFile(), log, notice });
   await syncBridge();
   registerHotkeys();

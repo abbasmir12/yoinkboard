@@ -1,6 +1,7 @@
 // Dev tool: CROSSBOARD_UI_SNAPSHOT=<dir> renders every screen with SYNTHETIC data and saves PNGs,
 // so the UI can be reviewed (by people or agents) without a phone or real clipboard content.
-import { BrowserWindow, app, nativeImage } from 'electron';
+import { BrowserWindow, app, ipcMain, nativeImage } from 'electron';
+import { PRESETS } from '@crossboard/ai';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -36,13 +37,24 @@ export async function runSnapshots(dir: string, appRoot: string): Promise<void> 
     ],
     pairing: { qr: nativeImage.createFromPath(join(appRoot, 'assets', 'icon.png')).resize({ width: 236 }).toDataURL(), expiresAt: now + 83_000, address: '192.168.0.103:47800' },
   };
+  // Synthetic AI provider view (the real handler needs the key store, which snapshot mode doesn't start).
+  ipcMain.removeHandler('ai:get');
+  ipcMain.handle('ai:get', () => ({
+    view: { provider: 'openrouter', baseUrl: PRESETS.openrouter.baseUrl, model: PRESETS.openrouter.model, decisionModel: '', hasKey: true, source: 'settings', enabled: true, local: false, host: 'openrouter.ai' },
+    presets: PRESETS,
+    canStoreKey: true,
+  }));
   await main.loadFile(join(appRoot, 'renderer', 'index.html'));
   main.webContents.send('state', fake);
   await save(main, '1-phones');
   main.webContents.send('tab', 'pair');
   await save(main, '2-pair');
   main.webContents.send('tab', 'settings');
+  main.setSize(440, 1500);
   await save(main, '3-settings');
+  await main.webContents.executeJavaScript(`document.querySelector('[data-provider="ollama"]').click()`);
+  await save(main, '3b-settings-ollama');
+  main.setSize(440, 640);
   main.webContents.send('state', { ...fake, devices: [], pairing: null });
   main.webContents.send('tab', 'devices');
   await save(main, '4-empty');
