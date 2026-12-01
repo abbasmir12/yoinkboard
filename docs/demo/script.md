@@ -8,33 +8,37 @@ Text in *italics* is on-screen action. Text in "quotes" is what you say. Caption
 
 ---
 
-## 1. Cold open (0:00–0:22): real camera, one take, live voice
-*Phone and laptop side by side on the desk.*
+## 1. Cold open (0:00–0:28): real camera, one take, live voice
+*Phone and laptop side by side on the desk. Talk the way you'd show a friend, describing what you do as you do it.*
 
-> "Okay. This is my phone, and this is my laptop. **Watch this.**"
+> "Okay, so this is my phone, and this is my laptop. **Watch this.** I'm just going to take a normal screenshot on my phone…"
 
-*Screenshot on the phone. About a second later the popup slides in and asks out loud: "New screenshot from Infinix. Want me to look at it?"*
+*Take the screenshot. About a second later the popup slides in on the laptop.*
 
-> *(grinning, to the laptop)* "**Yes!** What's wrong here?"
+> "…and look, a popup appears on my laptop, **instantly**, asking if I want the AI to analyse it."
 
-*The answer streams in.*
+*Stop talking. Let the popup ask its question out loud: "New screenshot from Infinix. Want me to look at it?"*
 
-> "Look at that, it's already explaining it!"
+> *(to the laptop)* "Yes, what's wrong here?"
+
+*The answer starts streaming in.*
+
+> "And it's already explaining it to me. I didn't type a single thing."
 
 *Click into Notepad and press Ctrl+Alt+V. The screenshot appears.*
 
-> "And one shortcut, **boom**, it's pasted."
+> "And the screenshot is right there for me: I press **Ctrl+Alt+V**, and it's pasted."
 
-*Copy a sentence on the phone, press Ctrl+Alt+V, and the text appears.*
+*Copy a sentence on the phone, then press Ctrl+Alt+V on the laptop. The text appears.*
 
-> "Text? **Same thing.**"
+> "Same with text. I copy something on my phone, Ctrl+Alt+V, and **there it is.**"
 
-## 2. Intro (0:22–0:45)
+## 2. Intro (0:28–0:50)
 *Title card: the Yoinkboard glyph pops in. Then cut to you on camera, or keep the title with B-roll of the cold open.*
 
 > "Hi, I'm Mir! Be honest: how many times have you **WhatsApped a screenshot to yourself** just to get it onto your laptop? Or retyped an error message from your phone, letter by letter? I got so tired of it that I built **Yoinkboard**. Screenshot or copy anything on your Android phone, and it's on your laptop **in about a second**, encrypted and local. One shortcut pastes it. And an AI **asks you out loud** if you want it explained, and you just **answer with your voice**. And because it's Kiroween, I built it **Frankenstein-style**: a phone app, a laptop app, on-device speech and OCR, a vision model and Kiro, stitched together into one creature that is **alive**."
 
-## 3. Privacy and your choice of AI (0:45–1:00)
+## 3. Privacy and your choice of AI (0:50–1:04)
 *Filmed phone overlay (bottom-left): copy a fake API key. The popup says: "This looks like it contains an API key, so it stays on this laptop." Then cut for 2 s to Settings → AI provider, clicking from OpenRouter to Ollama.*
 
 > "And it's private by design. Your voice and your screenshots are read **right on the laptop**, and anything that looks like a password or a key **never reaches the AI**. You even pick the AI yourself: OpenRouter, any OpenAI-compatible API, or a **local model with Ollama**, so nothing leaves your computer at all."
