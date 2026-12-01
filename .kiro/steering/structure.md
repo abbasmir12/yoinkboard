@@ -14,7 +14,7 @@ tools/fake-phone/      CLI phone that speaks the real protocol (tests, demo repl
 tools/mcp-server/      exposes the hub to MCP clients (Kiro, Crew)                        (later)
 tools/bench/           demo replay + latency budget                                       (later)
 evals/injection/       prompt-injection corpus + runner                                   (later)
-power/crossboard/      Kiro Power packaging                                               (later)
+power/yoinkboard/      Kiro Power (plugin.json, mcp.json, dev.kiro/, skills/). server/ is a GENERATED bundle: run `node scripts/build-power.mjs`, never edit it
 scripts/               repo scripts (verify, hook helpers)
 ```
 

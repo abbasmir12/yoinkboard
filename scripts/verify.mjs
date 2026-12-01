@@ -7,6 +7,7 @@ const steps = [
   ['encoding', 'node', ['scripts/check-encoding.mjs']],
   ['typecheck', 'npx', ['tsc', '-b', 'packages/protocol', 'packages/hub', 'packages/hub-node', 'packages/ai', 'tools/fake-phone', 'tools/hub-cli', 'tools/mcp-server', 'apps/desktop']],
   ['tests', 'npx', ['vitest', 'run', '--reporter=dot']],
+  ['power bundle', 'node', ['scripts/build-power.mjs', '--check']],
 ];
 
 let failed = false;

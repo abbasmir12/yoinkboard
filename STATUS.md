@@ -19,11 +19,14 @@ _Last updated: 2026-11-30_
 - [x] Rename to **Yoinkboard** (display only, ADR-015) with new vector icons; phone launcher label via config plugin
 - [x] **105 tests** passing (`node scripts/verify.mjs`, includes the UTF-8 encoding check)
 
+- [x] Phone release build with the Yoinkboard label and Android 13 log-dialog note, installed on device
+- [x] MCP server + agent bridge (spec `agent-bridge`), verified from Kiro with the real phone; Kiro Power in `power/yoinkboard/`
+
 ## In progress
-- Phone release build with the Yoinkboard label and the Android 13 log-dialog note; install and check on device.
+- Kiro Power: import test from the local folder (user, Powers panel).
 
 ## Next
-1. Public GitHub repo (needs the user's go-ahead and repo name), CI green.
+1. Public GitHub repo `yoinkboard` (user creates it; then add homepage/repository to `power/yoinkboard/plugin.json`), CI green.
 2. GitHub Release: phone APK + Windows installer (electron-builder).
 3. README for judges (run without Android via `fake-phone`), demo video script (< 3 min), KIRO_USAGE write-up.
 4. Optional: MCP server + Kiro Power, `red-team` agent + injection eval, paste-helper warm-up, offline-unpair warning, mDNS rediscovery, native crypto for faster images.

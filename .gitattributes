@@ -5,3 +5,4 @@
 *.webp binary
 *.gif binary
 *.mp3 binary
+power/yoinkboard/server/*.mjs linguist-generated=true -diff

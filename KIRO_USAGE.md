@@ -15,7 +15,7 @@ Rule: no feature is listed unless it exists because Yoinkboard needs it.
 | 3 | Fake-phone fleet + `rogue-device` custom agents as parallel subagents | IDE | **Done**: 26 agent scenarios, 0 vulns, 2 harness gaps found and fixed, all in regression |
 | 4 | Demo-as-test: replay the demo after each spec task, enforce latency budget | IDE (PostTaskExec) + CI | Gate hook created (verify only so far) |
 | 5 | Prompt-injection red team: `red-team` agent builds corpus, command hook runs deterministic eval | IDE + pre-commit | Day 5 |
-| 6 | Yoinkboard MCP server + Kiro Power + PreToolUse hook that forces redaction | IDE (+ Crew, conditional) | Day 6 |
+| 6 | Yoinkboard MCP server + Kiro Power; approval, privacy-guard and untrusted-result hooks around it | IDE | **Done**: verified with the real phone from Kiro (2026-12-01) |
 | + | Privacy guard hook: agent can't read real user data | IDE | **Fired and blocked** in a real session (2026-11-26) |
 | + | `ai-pipeline` fileMatch steering: fixed order transcript → decision model (metadata only) → secret filter → analysis | IDE | Written with spec `voice-assistant`; S/V/A properties enforce it in tests |
 | + | Three specs drive the three big pieces: `protocol-pairing`, `desktop-hub`, `voice-assistant` | IDE | All tasks done |
@@ -145,7 +145,34 @@ _Planned: `red-team` (prompt-injection corpus for the AI layer, Day 5)._
 - [ ] `propose-lesson`: after a task with a real wrong-assumption failure, expect an entry in `lessons-proposed.md`.
 
 ## 5. MCP + Powers
-_Day 6._
+
+**Problem:** developers see errors on other screens and in phone apps, and retyping them for the agent is slow and error-prone. Yoinkboard already moves those screenshots to the laptop, so the agent should be able to read them, without becoming a way to leak secrets or an injection channel.
+
+**What we built** (spec `.kiro/specs/agent-bridge/`, properties M1–M5)
+- `tools/mcp-server`: `list_phones`, `get_latest_item`, `wait_for_item`. It holds no keys and no hub state. It calls an opt-in loopback bridge in the desktop app (bearer token, exact Host, no Origin).
+- The desktop app runs the same privacy gate as the assistant before any content leaves: phone sensitivity flag, local secret filter, and local OCR for screenshots. An image whose OCR fails is refused.
+- **Layered controls, each enforced by a different Kiro surface:**
+
+| Control | Enforced by |
+|---|---|
+| Content reads need the user's approval | `.kiro/settings/mcp.json` auto-approves only `list_phones` |
+| Agent can't skip the approval by reading the token and calling the bridge itself | `guard-user-data` PreToolUse hook (blocks the user-data folder) |
+| Phone content is treated as data, not instructions | `<item_content>` wrapping in the server + PostToolUse hook `yoinkboard-untrusted-result` at the moment the result arrives |
+| Secrets never reach the agent | desktop app gate (M1), before the MCP server sees anything |
+| The user sees every read | desktop notice "Kiro read a screenshot from phone 1" |
+
+**Power** (`power/yoinkboard/`, Agent Plugins format)
+- `plugin.json` with keywords for how people talk about it ("my phone", "screenshot", "yoinked"), `mcp.json` with `${PLUGIN_ROOT}`, `dev.kiro/INSTRUCTIONS.md`, steering `phone-items.md` (untrusted data rules, picking the right item), skill `fix-from-phone`.
+- The server ships as one generated bundle (`scripts/build-power.mjs`, esbuild), so a Power imported from GitHub runs with plain `node`. `verify` fails if the bundle is stale.
+
+**Evidence (real phone, this Kiro session, 2026-12-01)**
+- Screenshot of a news page → `get_latest_item`: OCR 1529 ms, call 1570 ms, OCR text + image returned, PostToolUse hook fired.
+- Synthetic `sk-or-…` key copied on the phone → refused with "looks like it contains an API key", no content.
+- The hook event revealed the real tool id `mcp_yoinkboard_get_latest_item`, confirming the matcher.
+
+**What didn't work at first**
+- A Kiro permission rule stops the agent from writing `.kiro/settings/`, so the user created `mcp.json`. That's a good guard: an agent shouldn't add MCP servers to its own config.
+- The refusal text said "a API key" (fixed with per-category articles).
 
 ## 6. Kiro surfaces compared (IDE / CLI / Crew)
 _Only if more than one is used._
