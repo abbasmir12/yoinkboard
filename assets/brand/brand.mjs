@@ -29,8 +29,8 @@ const rect = (r, extra = '') => `<rect x="${r.x}" y="${r.y}" width="${r.w}" heig
 const grow = (r, d) => ({ x: r.x - d, y: r.y - d, w: r.w + 2 * d, h: r.h + 2 * d, rx: r.rx + d });
 
 /** Symbol only, transparent background. `scale` shrinks around the centre (Android safe zone). */
-function symbol(color, { scale = 1, id = 's' } = {}) {
-  const t = `translate(512 512) scale(${scale}) translate(${-cx} ${-(phone.y + phone.h / 2)})`;
+function symbol(color, { scale = 1, id = 's', centreY = phone.y + phone.h / 2 } = {}) {
+  const t = `translate(512 512) scale(${scale}) translate(${-cx} ${-centreY})`;
   return `
   <defs>
     <mask id="${id}-phone" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
@@ -64,6 +64,9 @@ export const SVGS = {
   mono: svg(symbol('#FFFFFF', { scale: 1.0, id: 'm' })),
   /** Tight crop for in-app logos, splash and README. */
   mark: svg(symbol(ORANGE, { scale: 1.9, id: 'k' })),
+  /** Transparent app icon: symbol only, about 7 % margin (bounding box is the phone outline, 516 units tall).
+   *  Desktop window/taskbar/installer and the Kiro Power use this. */
+  glyph: svg(symbol(ORANGE, { scale: 1.7, id: 'g' })),
 };
 
 // ---- rendering ---------------------------------------------------------------------------
@@ -124,17 +127,19 @@ async function main() {
   out('apps/phone/assets/images/favicon.png', await renderPng(win, SVGS.icon, 64));
 
   // Desktop: window/taskbar icon, tray icons, installer .ico
-  out('apps/desktop/assets/icon.png', await renderPng(win, SVGS.icon, 512));
+  out('apps/desktop/assets/icon.png', await renderPng(win, SVGS.glyph, 512));
   out('apps/desktop/assets/tray.png', await renderPng(win, SVGS.mark, 32));
   out('apps/desktop/assets/tray@2x.png', await renderPng(win, SVGS.mark, 64));
   const icoSizes = [16, 24, 32, 48, 64, 128, 256];
   const icoPngs = [];
-  for (const size of icoSizes) icoPngs.push({ size, data: await renderPng(win, size <= 32 ? SVGS.mark : SVGS.icon, size) });
+  for (const size of icoSizes) icoPngs.push({ size, data: await renderPng(win, SVGS.glyph, size) });
   out('apps/desktop/assets/icon.ico', ico(icoPngs));
 
   // README / docs
   out('assets/brand/crossboard-icon-1024.png', await renderPng(win, SVGS.icon, 1024));
   out('assets/brand/crossboard-icon-256.png', await renderPng(win, SVGS.icon, 256));
+  out('assets/brand/crossboard-glyph-1024.png', await renderPng(win, SVGS.glyph, 1024));
+  out('assets/brand/crossboard-glyph-256.png', await renderPng(win, SVGS.glyph, 256));
 
   // Side-by-side check against the AI source (left: source, right: vector)
   const src = `data:image/png;base64,${(await import('node:fs')).readFileSync(join(here, 'icon-source.png')).toString('base64')}`;
