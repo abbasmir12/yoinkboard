@@ -4,6 +4,6 @@
   "version": "0.1.0",
   "description": "Read what you just copied or screenshotted on your Android phone: Yoinkboard hands the latest phone item (text, or a screenshot with local OCR) to your agent, after a local secret check.",
   "author": { "name": "Yoinkboard" },
-  "keywords": ["yoinkboard", "phone", "screenshot"],
+  "keywords": ["yoinkboard", "phone", "screenshot", "android", "clipboard", "ocr", "yoinked"],
   "license": "MIT"
 }
