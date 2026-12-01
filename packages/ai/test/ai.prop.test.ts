@@ -143,6 +143,7 @@ const event: fc.Arbitrary<AEvent> = fc.oneof(
   fc.boolean().map((empty) => ({ type: 'transcribed', empty }) as const),
   fc.record({ decision: fc.constantFrom(...DECISIONS), reasked: fc.boolean() }).map((r) => ({ type: 'decided', ...r }) as const),
   fc.constant({ type: 'analyzeClicked' } as const),
+  fc.constant({ type: 'openClicked' } as const),
   fc.constant({ type: 'micClicked' } as const),
   fc.boolean().map((ok) => ({ type: 'gate', ok }) as const),
   fc.constant({ type: 'answerDone' } as const),

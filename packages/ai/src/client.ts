@@ -96,10 +96,12 @@ export async function chatJson(
 /** Streams a completion (SSE). Calls onDelta for each text delta; resolves with timings. */
 export async function chatStream(
   c: AiConfig,
-  opts: { messages: readonly ChatMessage[]; maxTokens: number; signal?: AbortSignal; onDelta: (text: string) => void },
+  opts: { messages: readonly ChatMessage[]; maxTokens: number; signal?: AbortSignal; onDelta: (text: string) => void; webSearch?: boolean },
 ): Promise<{ firstTokenMs: number | null; totalMs: number; model: string }> {
   const t0 = performance.now();
   const body: Record<string, unknown> = { model: c.model, messages: opts.messages, stream: true, max_tokens: opts.maxTokens, temperature: 0.3 };
+  // OpenRouter server tool: OpenRouter runs the search; we never fetch the page ourselves.
+  if (opts.webSearch && isOpenRouter(c)) body.tools = [{ type: 'openrouter:web_search' }];
   if (isOpenRouter(c) && c.fallbackModels.length) body.models = [c.model, ...c.fallbackModels];
   const res = await post(c, body, opts.signal ?? new AbortController().signal);
   if (!res.body) throw new AiError('no response body');

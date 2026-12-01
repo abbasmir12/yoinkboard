@@ -47,21 +47,23 @@
           <span class="as-count" id="count">8s</span>
         </div>
         <div class="as-wave" id="wave"></div>
-        <div class="as-hint">Try <b>“yes, summarize it”</b>, <b>“what does this error mean?”</b> or <b>“not now”</b></div>
+        <div class="as-hint" id="listenHint">Try <b>“yes, summarize it”</b>, <b>“what does this error mean?”</b> or <b>“not now”</b></div>
         <div class="as-progress"><i id="progress"></i></div>
       </div>
 
       <div class="as-you hidden" id="you"></div>
       <div class="as-status hidden" id="think"><span class="as-spin"></span><span id="thinkText">Thinking</span></div>
       <div class="as-note hidden" id="blocked"><i data-icon="lock" data-size="16"></i><span id="blockedText"></span></div>
+      <div class="as-note ok hidden" id="opened"><i data-icon="check" data-size="16"></i><span id="openedText">Opened in your browser</span></div>
       <div class="as-note err hidden" id="error"><i data-icon="alert" data-size="16"></i><span id="errorText"></span></div>
     </section>
 
     <div class="as-chat hidden" id="chat"></div>
 
     <footer class="as-actions" id="actions">
-      <button class="btn-primary grow" id="analyze"><i data-icon="sparkle" data-size="16"></i>Analyze</button>
-      <button class="btn-secondary" id="mic" title="Speak"><i data-icon="mic" data-size="16"></i>Speak</button>
+      <button class="btn-primary grow hidden" id="openLink" title="Open in your default browser"><i data-icon="external" data-size="16"></i><span id="openLabel">Open in browser</span></button>
+      <button class="btn-primary grow" id="analyze"><i data-icon="sparkle" data-size="16"></i><span id="analyzeLabel">Analyze</span></button>
+      <button class="btn-secondary" id="mic" title="Speak" aria-label="Speak"><i data-icon="mic" data-size="16"></i><span id="micLabel">Speak</span></button>
       <button class="btn-ghost" id="later">Not now</button>
     </footer>
 
@@ -71,7 +73,7 @@
       <button type="submit" class="as-send" title="Send" aria-label="Send"><i data-icon="send" data-size="16"></i></button>
     </form>
 
-    <div class="as-foot" id="foot"><i data-icon="shield" data-size="12"></i>Nothing leaves this laptop unless you say so</div>
+    <div class="as-foot" id="foot"><i data-icon="shield" data-size="12"></i><span id="footText">Nothing leaves this laptop unless you say so</span></div>
   </div>
   <script src="icons.js"></script>
   <script src="assistant.js"></script>

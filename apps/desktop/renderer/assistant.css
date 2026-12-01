@@ -147,3 +147,14 @@ body.assistant { background: transparent; padding: 10px; overflow: hidden; }
 .msg-attach .cap .ic { color: var(--ok); }
 .as-input.nudge { border-color: var(--line-2); animation: nudge .6s ease-out; }
 @keyframes nudge { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); } 100% { box-shadow: 0 0 0 6px transparent; } }
+
+/* ---------- link card (spec link-actions) ---------- */
+.as-link { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.as-link .badge { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; background: var(--surface-3); color: var(--text); }
+.as-link.yt .badge { background: #ff0033; color: #fff; }
+.as-link .host { font-weight: 650; font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.as-link .url { margin-top: 2px; color: var(--muted); font-family: var(--mono); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-link .chip-time { font-size: 11px; font-weight: 600; color: var(--text-2); background: var(--surface-3); border-radius: 6px; padding: 1px 6px; }
+.as-link .warn { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; color: var(--warn); font-size: 12px; }
+.as-note.ok .ic { color: var(--ok); }
+.as-actions .btn-ghost { white-space: nowrap; }

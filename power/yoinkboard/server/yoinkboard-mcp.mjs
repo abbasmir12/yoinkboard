@@ -36744,7 +36744,7 @@ ${safe}
 }
 
 // packages/ai/src/decision.ts
-var DECISIONS = ["analyze", "skip", "later", "unclear"];
+var DECISIONS = ["analyze", "open", "skip", "later", "unclear"];
 var DecisionSchema = external_exports.strictObject({
   decision: external_exports.enum(DECISIONS),
   instruction: external_exports.string().max(300),

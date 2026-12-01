@@ -1,6 +1,6 @@
 // Voice-first assistant orchestrator (spec voice-assistant). Runs in the Electron main process.
 // Pipeline order (ai-pipeline steering): transcript → decision model (metadata only) → secret filter → analysis.
-import { BrowserWindow, ipcMain, nativeImage, screen, session } from 'electron';
+import { BrowserWindow, ipcMain, nativeImage, screen, session, shell } from 'electron';
 import { join } from 'node:path';
 import { utf8Decode, type MimeType } from '@crossboard/protocol';
 import type { Hub, SlotItem } from '@crossboard/hub';
@@ -15,6 +15,11 @@ import {
   next,
   parseDecision,
   privacyGate,
+  detectLink,
+  fmtStart,
+  isOpenRouter,
+  linkQuestion,
+  type LinkInfo,
   wrapData,
   type AEvent,
   type AState,
@@ -49,6 +54,8 @@ interface SItem {
   readonly source: string;
   readonly size: number;
   readonly ocr: Promise<string> | null;
+  /** Copied text that is a link (spec link-actions). Detected locally, no model involved. */
+  readonly link: LinkInfo | null;
 }
 
 interface Session {
@@ -91,16 +98,18 @@ export class Assistant {
     ipcMain.handle('as:hover', (_e, on: unknown) => (on ? this.clearDismiss() : this.armDismiss()));
     ipcMain.handle('as:resize', (_e, h: unknown) => this.resize(typeof h === 'number' ? h : 220));
     ipcMain.handle('as:incoming', (_e, action: unknown) => this.onIncoming(action));
+    ipcMain.handle('as:open', () => this.openLink('click'));
   }
 
   // ---- entry point: a new item arrived ------------------------------------------------------
   onItemStored(deviceId: string, itemId: string): void {
-    if (!this.d.settings().assistant) return;
     const hub = this.d.hub();
     const slot = hub.slots.get(deviceId);
     const dev = hub.device(deviceId);
     if (!slot || !dev || slot.itemId !== itemId) return;
     const item = this.capture(slot);
+    // Links get their popup even with the AI assistant off: opening one needs no AI.
+    if (!this.d.settings().assistant && !item.link) return;
 
     // In a conversation: offer it in the tray instead of hijacking the chat.
     const st = this.s?.state;
@@ -121,7 +130,7 @@ export class Assistant {
     this.s?.abort?.abort();
     const dev = this.d.hub().device(item.deviceId);
     const name = dev?.name ?? 'your phone';
-    const question = `New ${item.kind === 'image' ? 'screenshot' : 'text'} from ${firstWord(name)}. Want me to look at it?`;
+    const question = item.link ? linkQuestion(item.link, firstWord(name)) : `New ${item.kind === 'image' ? 'screenshot' : 'text'} from ${firstWord(name)}. Want me to look at it?`;
     this.s = {
       deviceName: name,
       question,
@@ -141,7 +150,8 @@ export class Assistant {
       item: { kind: item.kind, size: item.size, source: item.source, preview: this.preview(item) },
       question,
       voice: this.d.settings().voice,
-      aiReady: this.d.ai().enabled,
+      aiReady: this.d.ai().enabled && this.d.settings().assistant,
+      link: item.link ? this.linkView(item.link) : null,
     });
     this.d.log({ type: 'assistant.prompt', itemId: item.itemId, kind: item.kind, popup_ms: +(performance.now() - this.s.startedAt).toFixed(1) });
     this.armDismiss();
@@ -201,9 +211,14 @@ export class Assistant {
       this.armDismiss();
       return;
     }
-    const decision = await this.decide(s, text);
+    let decision = await this.decide(s, text);
     if (s !== this.s) return;
+    if (decision.decision === 'open' && !s.items[0]?.link) decision = { decision: 'unclear', instruction: '', reply: "Sorry, I didn't catch that." }; // only links can be opened
     this.send('decision', decision);
+    if (decision.decision === 'open') {
+      if (decision.reply) this.send('say', { text: decision.reply });
+      return void this.openLink('voice');
+    }
     if (decision.decision !== 'analyze' && decision.reply) this.send('say', { text: decision.reply });
     if (decision.decision === 'analyze') s.instruction = decision.instruction || DEFAULT_INSTRUCTION;
     const reasked = s.reasked;
@@ -216,12 +231,49 @@ export class Assistant {
     if (s.state === 'prompting') this.send('reask', { question: 'Sorry, should I analyze it? Say yes or no.' });
   }
 
+  // ---- links (spec link-actions) -------------------------------------------------------------
+  /** What the popup shows for a link. The full URL is shown locally only, never logged. */
+  private linkView(l: LinkInfo) {
+    return {
+      kind: l.kind,
+      host: l.host,
+      url: l.url,
+      lookalike: l.lookalike,
+      start: l.youtube?.startSec !== undefined ? fmtStart(l.youtube.startSec) : null,
+      shorts: l.youtube?.shorts ?? false,
+      // Summarising needs web search (OpenRouter server tool) and a link that carries no credential.
+      canSummarise: this.d.ai().enabled && this.d.settings().assistant && isOpenRouter(this.d.ai()) && !l.privateParams,
+    };
+  }
+
+  /**
+   * Opens the link in the default browser. Only on the user's click or a spoken "open" decision,
+   * and only for the link detected locally from the item: never a URL that came from a model.
+   */
+  private async openLink(trigger: 'click' | 'voice'): Promise<void> {
+    const s = this.s;
+    const it = s?.items[0];
+    const link = it?.link ? detectLink(it.link.url) : null; // re-validate right before opening
+    if (!s || !it || !link) return;
+    this.clearDismiss();
+    try {
+      await shell.openExternal(link.url);
+      this.d.log({ type: 'link.open', itemId: it.itemId, kind: link.kind, trigger });
+      this.send('opened', { kind: link.kind });
+    } catch {
+      this.d.log({ type: 'link.open', itemId: it.itemId, kind: link.kind, trigger, ok: false });
+      this.send('error', { text: "Couldn't open the browser." });
+      return;
+    }
+    setTimeout(() => s === this.s && this.event({ type: trigger === 'click' ? 'openClicked' : 'dismiss' }), 1400);
+  }
+
   /** Decision model: metadata + transcript ONLY (Req 3.1). Falls back locally (Req 3.3). */
   private async decide(s: Session, transcript: string): Promise<Decision> {
-    const local = fallbackDecision(transcript);
-    if (!this.d.ai().enabled) return local;
     const first = s.items[0]!;
-    const req = buildDecisionRequest({ kind: first.kind, source: first.source, deviceName: s.deviceName, question: s.question, transcript });
+    const local = fallbackDecision(transcript, { link: !!first.link });
+    if (!this.d.ai().enabled) return local;
+    const req = buildDecisionRequest({ kind: first.kind, source: first.source, deviceName: s.deviceName, question: s.question, transcript, ...(first.link ? { link: first.link.kind } : {}) });
     try {
       const r = await chatJson(this.d.ai(), {
         model: this.d.ai().decisionModel,
@@ -258,6 +310,14 @@ export class Assistant {
       return this.event({ type: 'gate', ok: false });
     }
     const first = s.items[0]!;
+    if (first.link && !this.linkView(first.link).canSummarise) {
+      const reason = first.link.privateParams
+        ? 'This link looks like it carries a login or reset code, so it stays on this laptop. You can still open it.'
+        : 'Reading web pages needs OpenRouter (it has web search). You can still open the link.';
+      this.d.log({ type: 'assistant.blocked', itemId: first.itemId, link: true, privateParams: first.link.privateParams });
+      this.send('blocked', { reason });
+      return this.event({ type: 'gate', ok: false });
+    }
     const g = await this.gateItem(first);
     if (s !== this.s) return;
     if (!g.ok) {
@@ -272,6 +332,17 @@ export class Assistant {
 
   /** First user message: the instruction plus every item in the conversation (each already gated). */
   private composite(s: Session): ContentPart[] {
+    if (s.items.length === 1 && s.items[0]!.link) {
+      const l = s.items[0]!.link!;
+      const what = l.kind === 'youtube' ? 'a YouTube video' : 'a web page';
+      const instruction = s.instruction === DEFAULT_INSTRUCTION ? `Tell me what this ${l.kind === 'youtube' ? 'video' : 'page'} is about in a few bullet points, and whether it's worth my time.` : s.instruction;
+      return [
+        {
+          type: 'text',
+          text: `User's request: ${instruction}\n\nThe item is a link to ${what} that the user copied on their phone. Use web search to find out what it is. If you cannot find it, say so plainly instead of guessing.\n${wrapData('item_content', l.url)}`,
+        },
+      ];
+    }
     if (s.items.length === 1) {
       const it = s.items[0]!;
       const parts: ContentPart[] = [{ type: 'text', text: analysisUserText(s.instruction, it.kind, it.kind === 'text' ? utf8Decode(it.bytes) ?? '' : undefined) }];
@@ -300,6 +371,7 @@ export class Assistant {
         messages,
         maxTokens: 900,
         signal: s.abort.signal,
+        webSearch: !!s.items[0]?.link,
         onDelta: (t) => {
           full += t;
           if (s === this.s) this.send('delta', { text: t });
@@ -338,6 +410,7 @@ export class Assistant {
       source: slot.source,
       size: slot.size,
       ocr: slot.kind === 'image' ? this.ocr(slot.bytes, slot.itemId) : null, // start now so the gate is instant later
+      link: slot.kind === 'text' ? detectLink(utf8Decode(slot.bytes) ?? '') : null,
     };
   }
 

@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('crossboard', {
     followUp: (text) => ipcRenderer.invoke('as:followUp', String(text).slice(0, 1000)),
     hover: (on) => ipcRenderer.invoke('as:hover', on === true),
     resize: (h) => ipcRenderer.invoke('as:resize', Number(h) || 220),
+    open: () => ipcRenderer.invoke('as:open'),
     incoming: (action) => ipcRenderer.invoke('as:incoming', ['attach', 'new', 'dismiss'].includes(action) ? action : 'dismiss'),
   },
 });

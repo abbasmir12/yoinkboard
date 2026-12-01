@@ -87,6 +87,13 @@ export async function runSnapshots(dir: string, appRoot: string): Promise<void> 
   await save(pop, '9b-popup-incoming');
   send({ type: 'attached', index: 2, kind: 'image', preview });
   await save(pop, '9c-popup-attached');
+  const yt = { kind: 'youtube', host: 'youtu.be', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=83s', lookalike: false, start: '1:23', shorts: false, canSummarise: true };
+  send({ ...openMsg, item: { kind: 'text', size: 43, source: 'auto', preview: yt.url }, question: 'You copied a YouTube video on Infinix. Want me to open it here?', link: yt });
+  await save(pop, '10a-popup-youtube');
+  send({ type: 'opened', kind: 'youtube' });
+  await save(pop, '10b-popup-opened');
+  send({ ...openMsg, item: { kind: 'text', size: 60, source: 'auto', preview: '' }, question: 'You copied a link to xn--outube-2fg.com. Want me to open it?', link: { kind: 'web', host: 'xn--outube-2fg.com', url: 'https://xn--outube-2fg.com/login', lookalike: true, start: null, shorts: false, canSummarise: false } });
+  await save(pop, '10c-popup-lookalike');
   send({ ...openMsg, item: { kind: 'text', size: 412, source: 'auto', preview: 'Card ending 4242 · CVV ••• · synthetic fixture text' } });
   send({ type: 'blocked', reason: 'This looks like it contains a card number, so it stays on this laptop.' });
   await save(pop, '10-popup-blocked');

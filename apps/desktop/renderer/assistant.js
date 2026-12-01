@@ -179,9 +179,10 @@ async function runListening() {
       },
     });
     show('listen', false);
+    if (state === 'opened' || state === 'closed') return; // the user already clicked Open / closed it
     if (!pcm) {
       show('ask', true);
-      $('question').textContent = 'No problem. Tap Analyze or Speak when you want.';
+      $('question').textContent = isLink ? 'No problem. Tap Open or Speak when you want.' : 'No problem. Tap Analyze or Speak when you want.';
       await A.noSpeech();
       return;
     }
@@ -250,15 +251,83 @@ function open(p) {
     pv.append(d);
   }
   $('chat').replaceChildren();
-  for (const id of ['chat', 'inputRow', 'you', 'think', 'blocked', 'error', 'incoming', 'listen']) show(id, false);
+  for (const id of ['chat', 'inputRow', 'you', 'think', 'blocked', 'error', 'incoming', 'listen', 'opened']) show(id, false);
   itemCount = 1;
   $('input').placeholder = 'Ask a follow-up…';
   show('ask', true);
   show('actions', true);
   show('foot', true);
-  $('question').textContent = p.aiReady ? p.question : 'AI is off (no API key). It is ready on Ctrl+Alt+V.';
+  isLink = !!p.link;
+  if (p.link) return openLinkMode(p);
+  show('openLink', false);
+  show('analyze', true);
+  show('micLabel', true);
+  $('analyze').className = 'btn-primary grow';
+  $('analyzeLabel').textContent = 'Analyze';
+  $('listenHint').innerHTML = 'Try <b>“yes, summarize it”</b>, <b>“what does this error mean?”</b> or <b>“not now”</b>';
+  $('footText').textContent = 'Nothing leaves this laptop unless you say so';
+  $('question').textContent = p.aiReady ? p.question : 'AI is off. Choose a provider in Settings. The item is ready on Ctrl+Alt+V.';
   $('analyze').disabled = !p.aiReady;
   if (voice && p.aiReady) {
+    say(p.question).then(() => {
+      if (state === 'prompting') A.spoken();
+    });
+  }
+}
+
+// ---- link mode (spec link-actions): open needs no AI; summarise needs web search ---------------
+let isLink = false;
+
+function openLinkMode(p) {
+  const l = p.link;
+  const yt = l.kind === 'youtube';
+  $('kindIcon').replaceChildren(ic(yt ? 'play' : 'link', 15));
+  $('title').textContent = yt ? (l.shorts ? 'YouTube Short' : 'YouTube video') : 'Link';
+  $('sub').textContent = `${p.device.name} · ${l.host}`;
+  const box = document.createElement('div');
+  box.className = `as-link${yt ? ' yt' : ''}`;
+  const badge = document.createElement('div');
+  badge.className = 'badge';
+  badge.append(ic(yt ? 'play' : 'link', 22));
+  const body = document.createElement('div');
+  body.style.minWidth = '0';
+  const host = document.createElement('div');
+  host.className = 'host';
+  host.textContent = yt ? 'youtube.com' : l.host;
+  if (l.start) {
+    const t = document.createElement('span');
+    t.className = 'chip-time';
+    t.textContent = `from ${l.start}`;
+    host.append(t);
+  }
+  const url = document.createElement('div');
+  url.className = 'url';
+  url.textContent = l.url;
+  url.title = l.url;
+  body.append(host, url);
+  box.append(badge, body);
+  if (l.lookalike) {
+    const w = document.createElement('div');
+    w.className = 'warn';
+    w.append(ic('alert', 14), document.createTextNode('This address uses look-alike letters. Check it before opening.'));
+    box.append(w);
+  }
+  $('preview').replaceChildren(box);
+
+  show('openLink', true);
+  show('analyze', l.canSummarise);
+  $('analyze').disabled = !l.canSummarise;
+  // Four buttons don't fit at full width: shorter labels when Summarise is offered.
+  $('openLabel').textContent = l.canSummarise ? 'Open' : 'Open in browser';
+  show('micLabel', !l.canSummarise);
+  $('analyze').className = l.canSummarise ? 'btn-secondary' : 'btn-primary grow';
+  $('analyzeLabel').textContent = 'Summarise';
+  $('listenHint').innerHTML = l.canSummarise
+    ? 'Try <b>“yes, open it”</b>, <b>“what is this about?”</b> or <b>“not now”</b>'
+    : 'Try <b>“yes, open it”</b> or <b>“not now”</b>';
+  $('footText').textContent = 'Nothing opens until you say so';
+  $('question').textContent = p.question;
+  if (voice) {
     say(p.question).then(() => {
       if (state === 'prompting') A.spoken();
     });
@@ -343,7 +412,7 @@ cb.on('assistant', async (m) => {
       }
       break;
     case 'decision':
-      status(m.decision === 'analyze' ? 'Analyzing' : '');
+      status(m.decision === 'analyze' ? (isLink ? 'Looking it up' : 'Analyzing') : m.decision === 'open' ? 'Opening' : '');
       break;
     case 'say':
       await say(m.text);
@@ -363,6 +432,18 @@ cb.on('assistant', async (m) => {
       $('blockedText').textContent = m.reason;
       show('blocked', true);
       show('actions', false);
+      break;
+    case 'opened':
+      state = 'opened';
+      status('');
+      speechSynthesis.cancel();
+      rec?.stop();
+      show('error', false);
+      show('listen', false);
+      show('ask', false);
+      show('actions', false);
+      $('openedText').textContent = m.kind === 'youtube' ? 'Playing in your browser' : 'Opened in your browser';
+      show('opened', true);
       break;
     case 'answerStart':
       if (!aiBody) startAnswer();
@@ -499,6 +580,10 @@ $('analyze').onclick = () => {
   A.analyze();
 };
 $('later').onclick = () => A.dismiss();
+$('openLink').onclick = () => {
+  speechSynthesis.cancel();
+  A.open();
+};
 $('close').onclick = () => A.dismiss();
 $('mic').onclick = () => {
   speechSynthesis.cancel();

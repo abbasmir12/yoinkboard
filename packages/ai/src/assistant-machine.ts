@@ -18,8 +18,10 @@ export type AEvent =
   | { type: 'speechEnd' }
   | { type: 'noSpeech' }
   | { type: 'transcribed'; empty: boolean }
-  | { type: 'decided'; decision: 'analyze' | 'skip' | 'later' | 'unclear'; reasked: boolean }
+  | { type: 'decided'; decision: 'analyze' | 'open' | 'skip' | 'later' | 'unclear'; reasked: boolean }
   | { type: 'analyzeClicked' }
+  /** "Open" button on a link popup. Opening is a local effect; the popup then closes. */
+  | { type: 'openClicked' }
   | { type: 'micClicked' }
   | { type: 'gate'; ok: boolean }
   | { type: 'answerDone' }
@@ -29,6 +31,8 @@ export type AEvent =
 /** Returns the next state, or the same state when the event doesn't apply. */
 export function next(s: AState, e: AEvent): AState {
   if (e.type === 'dismiss') return 'closed';
+  // Opening a link needs no AI and no gate; it is allowed wherever the user is still being asked.
+  if (e.type === 'openClicked') return s === 'prompting' || s === 'listening' || s === 'waiting' || s === 'blocked' ? 'closed' : s;
   switch (s) {
     case 'idle':
     case 'closed':
