@@ -14,6 +14,7 @@ import { buildViewState } from './core/view-state.js';
 import { PasteHelper, type HelperStatus } from './paste-helper.js';
 import { aiConfigFromEnv, type AiConfig } from '@crossboard/ai';
 import { Assistant } from './assistant.js';
+import { AgentBridge } from './agent-bridge.js';
 import { loadEnvFile } from './env.js';
 import { MlWorker } from './ml.js';
 import { runSnapshots } from './snapshot.js';
@@ -38,6 +39,7 @@ let pairing: { qr: string; expiresAt: number; address: string } | null = null;
 let ai: AiConfig;
 let ml: MlWorker;
 let assistant: Assistant | null = null;
+let bridge: AgentBridge | null = null;
 const repoRoot = join(appRoot, '..', '..');
 
 const log = (o: object) => console.log(JSON.stringify({ t: Date.now(), ...o }));
@@ -84,6 +86,7 @@ function onHubEvent(e: HubEvent): void {
   if (e.type === 'paired' && pairing) pairing = null; // displayed QR is spent (Req 2.3)
   if (e.type === 'item.stored' && settings.pushMode) void writeClipboard(e.deviceId, e.itemId);
   if (e.type === 'item.stored') assistant?.onItemStored(e.deviceId, e.itemId);
+  if (e.type === 'item.stored') bridge?.onItemStored();
   if (e.type === 'paired') mainWin?.webContents.send('paired', { deviceId: e.deviceId, number: e.deviceNumber });
   scheduleBroadcast();
 }
@@ -105,6 +108,7 @@ function viewState() {
       pushMode: settings.pushMode,
       voice: settings.voice,
       assistant: settings.assistant,
+      agents: settings.agents,
       aiReady: ai?.enabled ?? false,
       hotkeyFailures,
       pasteHelper: helperStatus,
@@ -286,12 +290,39 @@ ipcMain.handle('device:unpair', (_e, deviceId: unknown) => {
   if (typeof deviceId === 'string' && /^[0-9a-f]{16}$/.test(deviceId)) server.unpair(deviceId);
 });
 ipcMain.handle('settings:pushMode', (_e, on: unknown) => setPushMode(on === true));
-ipcMain.handle('settings:set', (_e, key: unknown, on: unknown) => {
-  if (key !== 'voice' && key !== 'assistant') return;
+ipcMain.handle('settings:set', async (_e, key: unknown, on: unknown) => {
+  if (key !== 'voice' && key !== 'assistant' && key !== 'agents') return;
   settings = { ...settings, [key]: on === true };
   writeFileSync(settingsFile, serializeSettings(settings));
+  if (key === 'agents') await syncBridge();
   broadcast();
 });
+ipcMain.handle('agents:copyConfig', async () => {
+  await clipboard.writeText(JSON.stringify(mcpConfig(), null, 2));
+  notice('MCP config copied');
+});
+
+async function syncBridge(): Promise<void> {
+  if (!bridge) return;
+  if (!settings.agents) return bridge.stop();
+  await bridge.start().catch((e: unknown) => log({ type: 'bridge.failed', error: String((e as Error)?.message ?? e).slice(0, 120) }));
+}
+
+/** Ready-to-paste MCP entry. Electron runs the server as Node, so the user needs no Node install (Req 1.4). */
+function mcpConfig() {
+  const script = app.isPackaged ? join(process.resourcesPath, 'mcp-server', 'index.js') : join(repoRoot, 'tools', 'mcp-server', 'dist', 'index.js');
+  return {
+    mcpServers: {
+      yoinkboard: {
+        command: process.execPath,
+        args: [script],
+        env: { ELECTRON_RUN_AS_NODE: '1', CROSSBOARD_BRIDGE_FILE: bridgeFile() },
+        autoApprove: ['list_phones'],
+      },
+    },
+  };
+}
+const bridgeFile = () => join(app.getPath('userData'), 'agent-bridge.json');
 ipcMain.handle('picker:choose', async (_e, deviceId: unknown) => {
   popup?.hide(); // return focus to the target app first
   if (typeof deviceId !== 'string') return;
@@ -306,6 +337,7 @@ app.on('before-quit', () => (quitting = true));
 app.on('will-quit', () => {
   globalShortcut.unregisterAll();
   helper?.stop();
+  bridge?.stop();
   ml?.stop();
   void server?.close();
 });
@@ -332,6 +364,8 @@ app.whenReady().then(async () => {
   ml = new MlWorker(join(appRoot, 'ml-worker.mjs'), modelDir);
   ml.start();
   assistant = new Assistant({ appRoot, hub: () => server.hub, ml, ai, settings: () => settings, log });
+  bridge = new AgentBridge({ hub: () => server.hub, ml, file: bridgeFile(), log, notice });
+  await syncBridge();
   registerHotkeys();
   buildTray();
   showMain(server.hub.registry.devices.length ? 'devices' : 'pair');

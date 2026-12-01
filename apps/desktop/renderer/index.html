@@ -70,9 +70,26 @@
           </div>
         </div>
 
+        <div class="section-label">Coding agents</div>
+        <div class="list">
+          <div class="row">
+            <span class="ri"><i data-icon="terminal" data-size="16"></i></span>
+            <div>
+              <div class="label">Let coding agents read items (MCP)</div>
+              <div class="desc">Kiro and other MCP clients can ask for your latest item. They ask you first, secrets stay here, and every read shows a notice.</div>
+            </div>
+            <button class="switch" id="agents" aria-label="Coding agents"></button>
+          </div>
+          <div class="row hidden" id="agentsCfg">
+            <span class="ri"><i data-icon="copy" data-size="16"></i></span>
+            <div><div class="label">Connect an agent</div><div class="desc">Paste this into the agent's MCP settings, e.g. .kiro/settings/mcp.json.</div></div>
+            <button class="btn-secondary" id="copyCfg">Copy MCP config</button>
+          </div>
+        </div>
+
         <div class="privacy">
           <i data-icon="shield" data-size="15"></i>
-          <div>Phone ↔ laptop traffic stays on your Wi-Fi, end-to-end encrypted. Your voice is transcribed locally. When you say yes, a short note of what you said goes to a small model to understand you; the item itself goes to your AI provider only if it doesn't look like a password, code, card or key. Item contents are never logged.</div>
+          <div>Phone ↔ laptop traffic stays on your Wi-Fi, end-to-end encrypted. Your voice is transcribed locally. When you say yes, a short note of what you said goes to a small model to understand you; the item itself goes to your AI provider only if it doesn't look like a password, code, card or key. With coding agents on, an item you let the agent fetch goes to that agent's AI provider, after the same check. Item contents are never logged.</div>
         </div>
       </section>
     </main>

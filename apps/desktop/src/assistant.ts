@@ -6,7 +6,6 @@ import { utf8Decode, type MimeType } from '@crossboard/protocol';
 import type { Hub, SlotItem } from '@crossboard/hub';
 import {
   ANALYSIS_SYSTEM,
-  CATEGORY_LABEL,
   DECISION_JSON_SCHEMA,
   analysisUserText,
   buildDecisionRequest,
@@ -15,7 +14,7 @@ import {
   fallbackDecision,
   next,
   parseDecision,
-  scanSecrets,
+  privacyGate,
   wrapData,
   type AEvent,
   type AState,
@@ -246,9 +245,7 @@ export class Assistant {
   /** Privacy check for one item: phone sensitivity flag + local secret filter on text / OCR text. */
   private async gateItem(it: SItem): Promise<{ ok: boolean; what: string; categories: readonly string[] }> {
     const text = it.kind === 'text' ? utf8Decode(it.bytes) ?? '' : await (it.ocr ?? Promise.resolve(''));
-    const scan = scanSecrets(text);
-    const ok = !it.sensitive && !scan.flagged;
-    return { ok, categories: scan.categories, what: scan.categories.map((c) => CATEGORY_LABEL[c]).join(', ') || 'private data' };
+    return privacyGate({ sensitive: it.sensitive, text });
   }
 
   /** Privacy gate (Req 4) before the first analysis. */

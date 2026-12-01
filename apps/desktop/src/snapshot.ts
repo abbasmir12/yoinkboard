@@ -26,6 +26,7 @@ export async function runSnapshots(dir: string, appRoot: string): Promise<void> 
     pushMode: false,
     voice: true,
     assistant: true,
+    agents: true,
     aiReady: true,
     hotkeyFailures: [],
     pasteHelper: 'ready',

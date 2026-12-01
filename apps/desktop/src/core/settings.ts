@@ -6,10 +6,12 @@ export const SettingsSchema = z.strictObject({
   pushMode: z.boolean(),
   voice: z.boolean().default(true),
   assistant: z.boolean().default(true),
+  /** Agent bridge for coding agents over MCP (spec agent-bridge). Off by default. */
+  agents: z.boolean().default(false),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
-export const DEFAULT_SETTINGS: Settings = { v: 1, pushMode: false, voice: true, assistant: true };
+export const DEFAULT_SETTINGS: Settings = { v: 1, pushMode: false, voice: true, assistant: true, agents: false };
 
 export function parseSettings(text: string | null): Settings {
   if (!text) return DEFAULT_SETTINGS;

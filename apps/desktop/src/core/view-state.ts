@@ -19,6 +19,7 @@ export interface ViewState {
   readonly pushMode: boolean;
   readonly voice: boolean;
   readonly assistant: boolean;
+  readonly agents: boolean;
   readonly aiReady: boolean;
   readonly hotkeyFailures: readonly string[];
   readonly pasteHelper: 'ready' | 'starting' | 'unavailable';

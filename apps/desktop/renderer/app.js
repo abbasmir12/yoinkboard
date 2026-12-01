@@ -157,6 +157,8 @@ function render() {
   $('push').classList.toggle('on', state.pushMode);
   $('assistant').classList.toggle('on', state.assistant);
   $('voice').classList.toggle('on', state.voice);
+  $('agents').classList.toggle('on', state.agents);
+  $('agentsCfg').classList.toggle('hidden', !state.agents);
   $('aiDesc').textContent = state.aiReady ? 'Offer to analyze new items. Nothing is sent unless you say yes.' : 'Off: add CROSSBOARD_AI_API_KEY to .env and restart.';
   $('helper').textContent = { ready: 'Shortcuts paste straight into the app you are typing in.', starting: 'Starting…', unavailable: 'Unavailable here. Yoinkboard copies, you press Ctrl+V.' }[state.pasteHelper];
 }
@@ -164,6 +166,8 @@ function render() {
 $('push').addEventListener('click', () => cb.setPushMode(!state.pushMode));
 $('assistant').addEventListener('click', () => cb.setSetting('assistant', !state.assistant));
 $('voice').addEventListener('click', () => cb.setSetting('voice', !state.voice));
+$('agents').addEventListener('click', () => cb.setSetting('agents', !state.agents));
+$('copyCfg').addEventListener('click', () => cb.copyAgentConfig());
 cb.on('state', (s) => ((state = s), render()));
 cb.on('tab', (t) => setTab(t));
 cb.on('paired', ({ deviceId }) => {

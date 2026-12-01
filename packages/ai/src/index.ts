@@ -1,4 +1,5 @@
 export * from './secret-filter.js';
+export * from './gate.js';
 export * from './decision.js';
 export * from './prompts.js';
 export * from './config.js';

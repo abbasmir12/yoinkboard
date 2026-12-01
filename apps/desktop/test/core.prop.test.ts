@@ -75,7 +75,7 @@ describe('desktop core', () => {
         const hub = build(s);
         const payloads = [
           decidePaste(hub, s.request),
-          buildViewState(hub, { address: '10.0.0.2', port: 47800, pushMode: false, voice: true, assistant: true, aiReady: true, hotkeyFailures: [], pasteHelper: 'ready' }),
+          buildViewState(hub, { address: '10.0.0.2', port: 47800, pushMode: false, voice: true, assistant: true, agents: false, aiReady: true, hotkeyFailures: [], pasteHelper: 'ready' }),
         ];
         for (const p of payloads) {
           const json = JSON.stringify(p);
@@ -90,10 +90,12 @@ describe('desktop core', () => {
   it('D4: settings round-trip; corrupt input falls back to defaults', () => {
     fc.assert(
       fc.property(fc.boolean(), (pushMode) => {
-        expect(parseSettings(serializeSettings({ v: 1, pushMode, voice: !pushMode, assistant: true }))).toEqual({ v: 1, pushMode, voice: !pushMode, assistant: true });
+        const s = { v: 1 as const, pushMode, voice: !pushMode, assistant: true, agents: pushMode };
+        expect(parseSettings(serializeSettings(s))).toEqual(s);
       }),
     );
     fc.assert(fc.property(fc.string(), (t) => void parseSettings(t)));
+    expect(parseSettings('{"v":1,"pushMode":false}').agents).toBe(false); // old settings files: agent bridge stays off
     for (const bad of [null, '', '{', '{"v":2,"pushMode":true}', '{"v":1,"pushMode":"yes"}', '{"v":1,"pushMode":true,"x":1}']) {
       expect(parseSettings(bad)).toEqual(DEFAULT_SETTINGS);
     }

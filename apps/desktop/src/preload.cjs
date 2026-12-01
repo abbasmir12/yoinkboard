@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('crossboard', {
   unpair: (deviceId) => ipcRenderer.invoke('device:unpair', String(deviceId)),
   setPushMode: (on) => ipcRenderer.invoke('settings:pushMode', on === true),
   setSetting: (key, on) => ipcRenderer.invoke('settings:set', String(key), on === true),
+  copyAgentConfig: () => ipcRenderer.invoke('agents:copyConfig'),
   choose: (deviceId) => ipcRenderer.invoke('picker:choose', String(deviceId)),
   cancel: () => ipcRenderer.invoke('picker:cancel'),
   on: (channel, fn) => {
