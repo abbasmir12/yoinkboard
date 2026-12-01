@@ -26,7 +26,8 @@ Object.assign(entry, {
   displayName: 'Yoinkboard',
   description: m.description,
   author: m.author.name,
-  keywords: m.keywords,
+  // Shown as #tag chips in the panel; activation still uses the keywords in plugin.json.
+  keywords: [],
   iconUrl: `data:image/png;base64,${readFileSync(join(power, 'icon.png')).toString('base64')}`,
 });
 writeFileSync(reg, JSON.stringify(j, null, 2));
