@@ -34,33 +34,37 @@ Text in *italics* is on-screen action. Text in "quotes" is what you say. Caption
 
 > "Hi, I'm Mir! Be honest: how many times have you **WhatsApped a screenshot to yourself** just to get it onto your laptop? Or retyped an error message from your phone, letter by letter? I got so tired of it that I built **Yoinkboard**. Screenshot or copy anything on your Android phone, and it's on your laptop **in about a second**, encrypted and local. One shortcut pastes it. And an AI **asks you out loud** if you want it explained, and you just **answer with your voice**. And because it's Kiroween, I built it **Frankenstein-style**: a phone app, a laptop app, on-device speech and OCR, a vision model and Kiro, stitched together into one creature that is **alive**."
 
-## 3. Privacy (0:45–0:58)
-*Filmed phone overlay (bottom-left): copy a fake API key. The popup says: "This looks like it contains an API key, so it stays on this laptop."*
+## 3. Privacy and your choice of AI (0:45–1:00)
+*Filmed phone overlay (bottom-left): copy a fake API key. The popup says: "This looks like it contains an API key, so it stays on this laptop." Then cut for 2 s to Settings → AI provider, clicking from OpenRouter to Ollama.*
 
-> "And it's private by design. Speech and OCR run on the laptop, and if it looks like a password or a key, **it never reaches the AI.**"
+> "And it's private by design. Your voice and your screenshots are read **right on the laptop**, and anything that looks like a password or a key **never reaches the AI**. You even pick the AI yourself: OpenRouter, any OpenAI-compatible API, or a **local model with Ollama**, so nothing leaves your computer at all."
 
-## 4. How Kiro built it (0:58–2:12)
-*Screen recording of Kiro throughout, showing the real file or output with a caption.*
+## 4. How Kiro built it (1:00–2:12)
+*Screen recording of Kiro. The "Show" lines say what is on screen. You never read the file names aloud; the captions carry them.*
 
-**Bridge (0:58):**
-> "Now, this thing touches crypto, Android internals and your private data, so I **couldn't just vibe-code it**. Kiro let me build the rules right into the project."
+**Why Kiro (1:00–1:06)**
+*Show: Kiro with the project open, the Kiro panel on the left.*
+> "Now, here's the fun part. Yoinkboard touches encryption, Android internals and your most private data, so I **couldn't just vibe-code it**. I needed the AI to follow real rules. And that's exactly what Kiro gave me."
 
-**Steering (1:03–1:13).** *`.kiro/steering/`, then `android-platform-truths.md` with its [device] tags.* Caption: **Steering: 10 files, all 4 inclusion modes**
-> "AI models still think Android apps can read your clipboard in the background. They can't, not since Android 10. My steering files correct that the moment Kiro touches Android code."
+**Steering (1:06–1:17)**
+*Show: the steering list in the Kiro panel, then the Android steering file with its "verified on device" tags.* Caption: **Steering**
+> "First, **steering**. These are rule files Kiro reads before it writes code. For example, most AI models still think an Android app can read your clipboard in the background. It can't, not since Android 10. So whenever Kiro touches Android code, this rule loads automatically and keeps it honest."
 
-**Specs and property tests (1:13–1:27).** *`.kiro/specs/` (4 folders), an EARS requirement, the property table, `verify` going green.* Caption: **4 specs → 114 tests, most of them property-based**
-> "Every big piece started as a spec. Kiro turned the requirements into correctness properties, and they get hammered with **thousands of random inputs**: tampered messages, replays, wrong keys."
+**Specs (1:17–1:30)**
+*Show: the specs list, one requirement, the correctness-properties table, then the test run going green.* Caption: **Specs → 119 tests**
+> "Next, **specs**. Every big feature started as a spec: requirements first, then a design, then tasks. Kiro turned each requirement into a correctness property, and my tests throw **thousands of random inputs** at them: tampered messages, replays, wrong keys. If one rule breaks, I know instantly."
 
-**Hooks (1:27–1:43).** *Hooks panel, then the real block message "Blocked by Yoinkboard privacy guard…".* Caption: **Hooks enforce what prompts can only ask**
-> "Hooks make the rules stick. One **blocks Kiro from reading my real pairing keys**, and it actually fired! Another runs every test after each task. And when a wrong assumption broke something, a hook proposed a lesson. Five are approved, and Kiro follows them in every session now."
+**Hooks (1:30–1:45)**
+*Show: the hooks list in the Kiro panel, then the real message "Blocked by Yoinkboard privacy guard".* Caption: **Hooks**
+> "Then **hooks**. These are automations that fire on their own. This one **blocks Kiro from ever reading my real encryption keys**, and yes, it actually caught it once! Another one runs every test after each task. And when a wrong assumption broke something, a hook wrote down a lesson, and now Kiro **remembers it in every session**."
 
-**Custom agent (1:43–1:57).** *`.kiro/agents/rogue-device.md` permissions, then the arena run.* Caption: **Custom agent: 27 attacks, 0 vulnerabilities, 2 test gaps found**
-> "I even built a custom agent that plays a **hostile phone**. It can attack, but it can't touch the code. It wrote 27 attacks, found no vulnerabilities, but exposed two blind spots in my tests, and those attacks now run on every build."
+**Custom agent (1:45–1:57)**
+*Show: the agent's settings with its limited permissions, then the attack run with every check passing.* Caption: **Custom agent: 27 attacks, 0 vulnerabilities**
+> "And this is my favourite: a **custom agent** that pretends to be a **hostile phone**. It's allowed to attack, but it's not allowed to change my code. It wrote 27 attacks, broke nothing, and found two gaps in my tests, which are now fixed."
 
-**Bridge to the finale (1:57–2:12):**
-> "And then I thought: wait. If Kiro helped build Yoinkboard, **why can't Kiro use it?**"
-*Powers panel with the Yoinkboard icon.* Caption: **MCP server + custom Kiro Power**
-> "So I built an MCP server and a **Yoinkboard Power** for Kiro."
+**MCP and the Power (1:57–2:12)**
+*Show: the Powers panel with the Yoinkboard icon, then its tools.* Caption: **MCP server + Kiro Power**
+> "And then I thought: wait. If Kiro helped me build Yoinkboard… **why can't Kiro use it?** So I built an **MCP server** and packaged it as a **Kiro Power**. Anyone can install it, and Kiro can read your phone."
 
 ## 5. Kiro uses your phone (2:12–2:40)
 *Kiro chat full screen, filmed phone overlay bottom-left.*
@@ -83,6 +87,8 @@ Text in *italics* is on-screen action. Text in "quotes" is what you say. Caption
 - "Thousands of random inputs": CI runs 2000 runs per property.
 - "It actually fired": guard-user-data blocked a real read on 2026-11-26 (KIRO_USAGE.md).
 - "27 attacks, no vulnerabilities, two blind spots": `evals/rogue/findings-*`.
+- "119 tests": current `verify` count. Update the caption if it changes before recording.
+- "Local model with Ollama": the Settings flow is built and tested, but not yet run against a real Ollama install. Install Ollama and press **Test** once before you say it on camera.
 - Cold open: say "one shortcut, it's pasted", not "it's already in my clipboard". Pull mode is the default.
 
 ## If you run long (cut in this order)
