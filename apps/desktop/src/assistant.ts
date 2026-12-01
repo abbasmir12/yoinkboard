@@ -158,7 +158,7 @@ export class Assistant {
     if (s !== this.s) return;
     if (!gate.ok) {
       this.d.log({ type: 'assistant.blocked', itemId: it.itemId, categories: gate.categories, phoneSensitive: it.sensitive, attach: true });
-      return void this.send('incomingBlocked', { reason: `Not added: it looks like it contains a ${gate.what}.` });
+      return void this.send('incomingBlocked', { reason: `Not added: it looks like it contains ${gate.what}.` });
     }
     s.items.push(it);
     this.d.log({ type: 'assistant.attached', itemId: it.itemId, kind: it.kind, items: s.items.length });
@@ -261,7 +261,7 @@ export class Assistant {
     if (s !== this.s) return;
     if (!g.ok) {
       this.d.log({ type: 'assistant.blocked', itemId: first.itemId, categories: g.categories, phoneSensitive: first.sensitive });
-      this.send('blocked', { reason: `This looks like it contains a ${g.what}, so it stays on this laptop.` });
+      this.send('blocked', { reason: `This looks like it contains ${g.what}, so it stays on this laptop.` });
       this.send('say', { text: "That looks private, so I won't send it to the AI." });
       return this.event({ type: 'gate', ok: false });
     }

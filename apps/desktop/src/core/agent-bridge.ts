@@ -135,7 +135,7 @@ export function buildItemResult(a: { slot: SlotMeta; phone: { number: number; na
   }
   const g = privacyGate({ sensitive: a.slot.sensitive, text: checked });
   if (!g.ok) {
-    const why = g.categories.length ? `looks like it contains a ${g.what}` : 'was marked private on the phone';
+    const why = g.categories.length ? `looks like it contains ${g.what}` : 'was marked private on the phone';
     return { ok: false, reason: 'blocked', message: `The ${what} from phone ${a.phone.number} ${why}, so Yoinkboard kept it on the laptop.`, categories: [...g.categories] };
   }
   const base = { ok: true as const, phone: a.phone, item: { kind: a.slot.kind, source: a.slot.source, size: a.slot.size, ageSec: ageSec(a.slot, a.now) } };

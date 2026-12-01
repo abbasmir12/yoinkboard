@@ -61,6 +61,11 @@ describe('agent bridge core', () => {
     expect(JSON.stringify(r)).not.toContain(IMAGE.base64);
   });
 
+  it('M1a: refusal names the category with the right article', () => {
+    const r = buildItemResult({ slot: slot(), phone, now: 2000, content: { kind: 'text', text: SECRETS[1]! } });
+    expect(r).toMatchObject({ ok: false, message: 'The text from phone 1 looks like it contains an API key, so Yoinkboard kept it on the laptop.' });
+  });
+
   it('M1b: clean items pass through unchanged', () => {
     const r = buildItemResult({ slot: slot(), phone, now: 4000, content: { kind: 'text', text: 'TypeError: x is undefined' } });
     expect(r).toMatchObject({ ok: true, text: 'TypeError: x is undefined', phone, item: { kind: 'text', ageSec: 3 } });

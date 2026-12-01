@@ -225,3 +225,27 @@ The machine part met the 150 ms budget on the second paste, but not on the first
 - The phone launcher label is set by a config plugin (`plugins/with-display-name.js`, `withStringsXml`), so the Gradle project name does not change.
 - **What failed:** `expo prebuild` hit EBUSY on `apps/phone/android`. Sysinternals `handle64` showed that the lock was the agent's own PowerShell, whose current directory was inside that folder. Fix: move the shell out before prebuild.
 - Phone app: a note under "Copied text" now explains the Android 13 "Allow access to all device logs?" dialog that appears after each restart.
+
+## 2026-12-01: Kiro reads phone items over MCP (spec `agent-bridge`)
+
+**What changed**
+- `tools/mcp-server` (stdio) with `list_phones`, `get_latest_item`, `wait_for_item`. It talks to an opt-in loopback bridge in the desktop app: random port, 32-byte bearer token in `agent-bridge.json` (user-data folder), exact `Host` check, any `Origin` rejected, bodies capped at 1 KB.
+- Content leaves the app only after `privacyGate` (now shared by the assistant and the bridge). Screenshots are OCR'd locally first. An image whose OCR fails is refused, which is stricter than the assistant because the agent has tools.
+- Results reach the agent wrapped in `<item_content>` after an untrusted-data notice. The PostToolUse hook `yoinkboard-untrusted-result` repeats the rule at the moment the result arrives.
+- `.kiro/settings/mcp.json` auto-approves only `list_phones`. Every read shows a notice on the laptop ("Kiro read a screenshot from phone 1").
+- Properties M1–M5 (114 tests).
+
+**Verified with the real phone, from this Kiro session**
+| Step | Result |
+|---|---|
+| `list_phones` | Phone 1 online, metadata only, no approval prompt (auto-approved) |
+| Screenshot (573 KB JPEG) → `get_latest_item` | OCR 1529 ms, whole call 1570 ms; OCR text + downscaled image returned; the hook fired |
+| SSH public key copied as text | Returned. Correct: public keys are meant to be shared |
+| Synthetic `sk-or-…` key copied as text | Refused: "looks like it contains an API key, so Yoinkboard kept it on the laptop", no content |
+| Desktop app restarted | Bridge came back on a new port and token; the MCP server re-reads the file, so Kiro needed no restart |
+
+**Surprises**
+1. Kiro's hook event names the tool `mcp_yoinkboard_get_latest_item`. The docs show the `mcp_<server>_<tool>` form without the exact rules, so the hook matcher was a guess until it fired.
+2. A Kiro permission rule blocks the agent from writing `.kiro/settings/`. The user created `mcp.json` by hand. That is a sensible guard: an agent shouldn't be able to add MCP servers to its own config.
+3. The refusal said "a API key". Articles now come from a fixed table per category (a vowel rule would give "an one-time code").
+4. OCR reads article text cleanly but turns the phone's status bar into junk. That's acceptable, because the agent also gets the image.
