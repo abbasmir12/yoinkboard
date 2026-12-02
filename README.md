@@ -4,11 +4,11 @@
 
 <h1 align="center">Yoinkboard</h1>
 
-<h3 align="center">Your phone's clipboard, on your laptop, in about a second.</h3>
+<h3 align="center">Yoink it on your phone. Use it on your laptop.</h3>
 
 <p align="center">
-  Screenshot or copy anything on Android. It lands on your laptop, end-to-end encrypted over your own Wi-Fi,<br />
-  and a voice assistant asks what you want to do with it.
+  Screenshot or copy anything on Android. About a second later it's on your laptop,<br />
+  encrypted over your own Wi-Fi, and a voice assistant asks what you want to do with it.
 </p>
 
 <p align="center">
@@ -18,207 +18,218 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-1f1f28?style=for-the-badge" />
 </p>
 
-<p align="center">
-  <a href="#the-moment">The moment</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#private-by-construction">Privacy</a> ·
-  <a href="#built-with-kiro">Built with Kiro</a> ·
-  <a href="#get-started">Get started</a>
-</p>
+<br />
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <h1>1</h1>
+      <b>Screenshot on your phone</b><br />
+      <sub>No button, no share sheet. Just take it.</sub>
+    </td>
+    <td width="33%" align="center">
+      <h1>2</h1>
+      <b>Your laptop asks out loud</b><br />
+      <sub>"New screenshot from Infinix. Want me to look at it?"</sub>
+    </td>
+    <td width="33%" align="center">
+      <h1>3</h1>
+      <b>Answer, or paste</b><br />
+      <sub>Say "what's wrong here?" or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd></sub>
+    </td>
+  </tr>
+</table>
 
 <br />
 
-## The moment
+## No more sending things to yourself
 
-You're looking at something on your phone. An error. A link. A paragraph you need. A video.
+You know the ritual. Something is on your phone: an error, a link, a paragraph, a video. You need it on your laptop. So you WhatsApp it to yourself, open the web app, download it, find it. Or you squint at the phone and retype it, letter by letter.
 
-Then you need it on your laptop, and the ritual begins: send it to yourself on WhatsApp, open the web app, download it, find it. Or squint at the phone and retype it, letter by letter.
-
-**Yoinkboard ends the ritual.**
-
-```
-  screenshot on your phone
-        │
-        ▼   ~1 s, encrypted, over your Wi-Fi
-  "New screenshot from Infinix. Want me to look at it?"
-        │
-        ├── say  "yes, what's wrong here?"   →  the answer streams in
-        └── press Ctrl+Alt+V                 →  it's pasted where you're typing
-```
+Your phone and your laptop sit twenty centimetres apart. **Yoinkboard connects them.**
 
 <br />
 
-## Features
+## What it can do
 
-### Yoink anything
-| | |
-|---|---|
-| **Screenshots** | Sent the moment you take them. No button, no share sheet. |
-| **Copied text** | From the Quick Settings tile, the Share menu, or fully automatic in power mode. |
-| **One shortcut** | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> pastes the newest item into whatever app you're in. Nothing touches your clipboard until you press it. |
-| **Every phone you own** | Each phone keeps a pinned number for life: <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>1</kbd> to <kbd>9</kbd>. Reconnecting never shuffles them. |
-
-### Talk to it
-| | |
-|---|---|
-| **It asks out loud** | A popup slides in and asks whether you want the AI to look. You answer with your voice, in your own words. |
-| **It understands you** | "Yes, summarise it." "What does this error mean?" "Not now." A small decision model routes what you said, without ever seeing the item. |
-| **It follows up** | Keep chatting by voice or keyboard. A new screenshot mid-conversation can join the chat or start its own. |
-
-### Links that open themselves
-| | |
-|---|---|
-| **This exact video** | Copy a YouTube link on your phone and say "open it". The same video plays on your laptop, at the same timestamp. |
-| **That long URL** | Copy any link and open it, or have the AI read the page and summarise it first. |
-
-### Kiro reads your phone
-Screenshot an error on your phone and tell Kiro *"fix the error I just took a picture of."* The Yoinkboard MCP server and Kiro Power hand Kiro the screenshot and its text, after your approval and the same secret filter. From photo to passing test without typing the error once.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Screenshots, instantly</h3>
+      Take a screenshot and it's already on its way. Paste it anywhere with one shortcut, or let the AI explain it.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Copied text, too</h3>
+      Copy on the phone, paste on the laptop. From the Quick Settings tile, the Share menu, or fully automatic.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>Just talk to it</h3>
+      "Yes, summarise it." "What does this error mean?" "Not now." Answer in your own words and keep the conversation going.
+    </td>
+    <td valign="top">
+      <h3>This exact video</h3>
+      Copy a YouTube link and say "open it". The same video starts on your laptop, at the same second.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>That long URL</h3>
+      Nobody types links from a phone screen. Copy it, then open it, or have the AI read the page for you first.
+    </td>
+    <td valign="top">
+      <h3>All your phones</h3>
+      Each phone gets a number for life. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>1</kbd> to <kbd>9</kbd> picks one, <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> grabs the newest.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>Your AI, your call</h3>
+      OpenRouter, any OpenAI-compatible API, or a local model through Ollama. Switch in Settings, no restart.
+    </td>
+    <td valign="top">
+      <h3>Kiro reads your phone</h3>
+      Screenshot an error and tell Kiro "fix the error on my phone". It gets the screenshot, after your OK.
+    </td>
+  </tr>
+</table>
 
 <br />
 
 ## Private by construction
 
-Clipboards hold the most private things people have: passwords, codes, messages, keys. Yoinkboard treats every byte as sensitive and untrusted.
+Your clipboard holds the most private things you have: passwords, codes, messages, keys. Yoinkboard treats every byte that way.
 
-| Layer | What happens |
-|---|---|
-| **Transport** | Phone and laptop pair with a QR code and talk over a Noise-style handshake: X25519 keys, XChaCha20-Poly1305, strict replay protection. Traffic never leaves your Wi-Fi. |
-| **Speech and OCR** | Whisper and Tesseract run **on your laptop**. Your voice is never uploaded. |
-| **Secret filter** | Before anything reaches an AI, a local filter stops passwords, one-time codes, card numbers, API keys, tokens and private keys. No override. |
-| **Decision model** | Hears what you said and the kind of item, never the item itself. |
-| **Untrusted content** | Text inside a screenshot is wrapped as data, so it can't give the AI instructions. |
-| **You decide** | The AI only suggests. A link opens only after your click or your spoken yes, and only the link you actually copied. |
-| **Your AI, your call** | OpenRouter by default, any OpenAI-compatible API, or a local model through Ollama so nothing leaves your machine at all. Switch in Settings, no restart. The key is encrypted by the OS. |
-
-Item contents are never logged.
+> **Encrypted end to end.** Phone and laptop pair with a QR code and talk over a Noise-style handshake with X25519 and XChaCha20-Poly1305. Nothing goes through a cloud.
+>
+> **Your voice stays home.** Speech-to-text and OCR run on your laptop.
+>
+> **Secrets never reach the AI.** A local filter stops passwords, one-time codes, card numbers, API keys, tokens and private keys before any model sees them.
+>
+> **The AI only suggests.** Nothing opens, sends or pastes until you click or say yes.
+>
+> **Fully local, if you want.** Point it at Ollama and nothing leaves your computer at all.
 
 <br />
 
 ## Built with Kiro
 
-This project touches encryption, Android internals and private data, so it couldn't be vibe-coded. Kiro let us write the rules into the project itself, and then hold the AI to them.
+<table>
+  <tr>
+    <td align="center"><h1>5</h1><sub>specs</sub></td>
+    <td align="center"><h1>124</h1><sub>tests</sub></td>
+    <td align="center"><h1>10</h1><sub>steering files</sub></td>
+    <td align="center"><h1>5</h1><sub>hooks</sub></td>
+    <td align="center"><h1>27</h1><sub>attacks by a hostile agent</sub></td>
+  </tr>
+</table>
 
-| | |
-|---|---|
-| **5 specs** | Pairing protocol, desktop hub, voice assistant, agent bridge, link actions. Each went from EARS requirements to a design with correctness properties to tracked tasks. |
-| **124 tests** | Most of them property-based, run thousands of times in CI: tampered frames, replayed messages, wrong keys, look-alike domains, planted secrets. |
-| **10 steering files** | Rules Kiro reads before writing code, across all four inclusion modes. The Android rules load only when Kiro touches Android code, each one tagged by how it was verified. |
-| **5 hooks** | A privacy guard that blocks Kiro from reading real pairing keys, a test gate after every spec task, a protocol checklist on wire changes, a lesson proposer, and an untrusted-content reminder for phone data. |
-| **5 learned lessons** | When a wrong assumption broke something, a hook proposed a rule. Approved rules apply in every session from then on. |
-| **A hostile custom agent** | `rogue-device` plays an attacker's phone. It can attack but can't touch the code. Its 27 attacks now run on every build. |
-| **MCP + a Kiro Power** | The finale of the Frankenstein build: the tool that built Yoinkboard now uses it. |
+This app touches encryption, Android internals and your private data, so it couldn't be vibe-coded. Kiro let us write the rules into the project and hold the AI to them.
 
-The full story, with the evidence and the failures along the way: **[docs/KIRO_USAGE.md](docs/KIRO_USAGE.md)**
+- **Specs.** Every feature started as requirements, then a design with correctness properties, then tasks. Most of the tests are property-based and run thousands of times: tampered messages, replays, wrong keys, look-alike domains, planted secrets.
+- **Steering.** Rules Kiro reads before it writes code. The Android rules load only when Kiro touches Android code, and each one says how it was verified.
+- **Hooks.** One blocks Kiro from reading real pairing keys, and it fired. Others run every test after each task, check protocol changes, and remind Kiro that phone content is untrusted.
+- **Lessons.** When a wrong assumption broke something, a hook proposed a rule. Five are approved, and Kiro follows them in every session.
+- **A hostile custom agent.** `rogue-device` plays an attacker's phone. It may attack, but never edit code. Its attacks now run on every build.
+- **MCP and a Kiro Power.** The last piece of the Frankenstein build: the tool that built Yoinkboard now uses it.
+
+Read the whole story in **[docs/KIRO_USAGE.md](docs/KIRO_USAGE.md)**.
 
 <br />
 
 ## The Frankenstein build
 
-Kiroween's Frankenstein category asks for parts that shouldn't fit together, stitched into something alive.
+Parts that were never meant to fit together, stitched into one creature that works.
 
-```
-  Android app ─── Expo + native Kotlin: foreground service, MediaStore observer, QS tile, share target
-       │
-  encrypted protocol ─── one pure-JS implementation, running in Hermes on the phone and Node on the laptop
-       │
-  Windows tray app ─── Electron: global hotkeys, paste helper, voice popup
-       │
-  on-device ML ─── Whisper speech-to-text, Tesseract OCR
-       │
-  cloud or local AI ─── behind a local privacy gate
-       │
-  Kiro ─── built it, and now reads your phone through MCP
-```
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>Android app</b><br /><sub>Expo with native Kotlin: a background service, a screenshot watcher, a Quick Settings tile, a share target</sub></td>
+    <td width="33%" valign="top"><b>Encrypted protocol</b><br /><sub>One pure-JS implementation, running on the phone and on the laptop</sub></td>
+    <td width="33%" valign="top"><b>Windows tray app</b><br /><sub>Electron with global hotkeys, auto-paste and a voice popup</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>On-device ML</b><br /><sub>Whisper for speech, Tesseract for text in screenshots</sub></td>
+    <td valign="top"><b>Cloud or local AI</b><br /><sub>Behind a privacy gate that runs first, every time</sub></td>
+    <td valign="top"><b>Kiro</b><br /><sub>Built it, and now reads your phone through MCP</sub></td>
+  </tr>
+</table>
 
 <br />
 
 ## Get started
 
-**You need:** Windows 10 or 11, Node.js 22+, an Android 10+ phone on the same Wi-Fi.
+You need Windows 10 or 11, Node.js 22+, and an Android 10+ phone on the same Wi-Fi.
 
 ```bash
 git clone https://github.com/<you>/yoinkboard
 cd yoinkboard
 npm ci
-node scripts/prefetch-models.mjs     # local speech + OCR models, once
+node scripts/prefetch-models.mjs
 npm run desktop
 ```
 
-1. **Pick your AI.** Settings → AI provider: OpenRouter, Ollama or any OpenAI-compatible API. Press Test, then Save.
-2. **Pair your phone.** Install the Yoinkboard APK from the latest release, open it and scan the QR on the laptop's Pair tab.
-3. **Yoink.** Take a screenshot.
+**Then:** pick your AI in Settings, install the phone app from the latest release, scan the QR on the Pair tab, and take a screenshot.
 
 <details>
-<summary><b>No Android phone? Use a fake one.</b></summary>
-
+<summary><b>No Android phone? Use a fake one</b></summary>
 <br />
 
 The fake phone speaks the real protocol from your terminal.
 
 ```bash
-npm run hub                                          # prints a pairing QR and link
+npm run hub
 npm run fake-phone -- pair "<crossboard://pair?...>"
 npm run fake-phone -- send-text "hello from a fake phone"
-npm run fake-phone -- send-file ./docs/images/logo.png
 ```
 </details>
 
 <details>
 <summary><b>Let Kiro read your phone</b></summary>
-
 <br />
 
-1. In Yoinkboard, turn on **Settings → Let coding agents read items (MCP)**.
-2. In Kiro: **Powers → Add Custom Power → Import power from a folder → `power/yoinkboard`**, or import it from this repository's URL.
-3. Screenshot something on your phone and ask Kiro about it. Kiro asks before every read, and every read shows a notice on the laptop.
+1. In Yoinkboard, turn on Settings → Let coding agents read items (MCP).
+2. In Kiro, open Powers → Add Custom Power → Import power from a folder, and choose `power/yoinkboard`.
+3. Screenshot something on your phone and ask Kiro about it.
 </details>
 
 <details>
 <summary><b>Build the phone app yourself</b></summary>
-
 <br />
 
-See [apps/phone/AGENTS.md](apps/phone/AGENTS.md). You need the Android SDK with NDK 27 and CMake 3.31, and on Windows, long paths enabled.
+See [apps/phone/AGENTS.md](apps/phone/AGENTS.md). You need the Android SDK with NDK 27 and CMake 3.31.
 </details>
 
 <details>
 <summary><b>Run the tests</b></summary>
-
 <br />
 
 ```bash
-npm run verify     # encoding check, typecheck, 124 tests, Power bundle check
+npm run verify
 ```
+</details>
+
+<details>
+<summary><b>What's in the repo</b></summary>
+<br />
+
+| Folder | |
+|---|---|
+| `apps/phone` | Android app and its native Kotlin module |
+| `apps/desktop` | Laptop tray app: hub, hotkeys, assistant, agent bridge |
+| `packages/protocol` | Wire format, handshake, encryption |
+| `packages/hub` | Phone numbers, items, paste targets |
+| `packages/ai` | Secret filter, decision model, providers, links |
+| `tools/fake-phone` | A phone in your terminal, and the attack arena |
+| `tools/mcp-server` | MCP server for Kiro and other agents |
+| `power/yoinkboard` | The Kiro Power |
+| `.kiro` | Specs, steering, hooks and the custom agent |
+| `docs` | [Kiro usage](docs/KIRO_USAGE.md), [dev log](docs/DEVLOG.md), [decisions](docs/DECISIONS.md), [status](docs/STATUS.md) |
 </details>
 
 <br />
 
-## Inside the repo
-
-```
-apps/phone          Expo app + native Kotlin capture module
-apps/desktop        Electron tray app: hub, hotkeys, assistant, agent bridge
-packages/protocol   wire format, handshake, encryption, chunking
-packages/hub        pinned device numbers, item slots, paste targets
-packages/hub-node   WebSocket hub server
-packages/ai         secret filter, decision model, providers, link detection
-tools/fake-phone    a phone in your terminal, and the attack arena
-tools/mcp-server    MCP server for Kiro and other agents
-power/yoinkboard    the Kiro Power
-.kiro/              specs, steering, hooks, custom agent
-docs/               Kiro usage, dev log, decisions, status, demo script
-```
-
-| Doc | |
-|---|---|
-| [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) | How each Kiro feature was used, with evidence |
-| [docs/DEVLOG.md](docs/DEVLOG.md) | Day-by-day build log with measured numbers |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decisions and their trade-offs |
-| [docs/STATUS.md](docs/STATUS.md) | Where the project stands |
-
-<br />
-
 <p align="center">
-  <img src="docs/images/logo.png" width="40" alt="" /><br />
+  <img src="docs/images/logo.png" width="36" alt="" /><br />
   <sub>Made for Kiroween 2026 · MIT licensed</sub>
 </p>
