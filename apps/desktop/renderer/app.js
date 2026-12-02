@@ -29,7 +29,11 @@ const keys = (...ks) => el('span', { class: 'keys' }, ...ks.map((k) => el('kbd',
 function setTab(name) {
   for (const b of document.querySelectorAll('nav.tabs button')) b.classList.toggle('active', b.dataset.tab === name);
   for (const s of document.querySelectorAll('main section')) s.classList.toggle('hidden', s.id !== `tab-${name}`);
-  if (name === 'pair' && (!state?.pairing || state.pairing.expiresAt < Date.now()) && !justPaired) cb.newPairing();
+  if (name === 'pair' && (!state?.pairing || state.pairing.expiresAt < Date.now()) && !justPaired) requestPairing();
+  if (name === 'pair') {
+    pairingKey = null; // re-render the pair screen when it is shown again
+    render();
+  }
 }
 for (const b of document.querySelectorAll('nav.tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab));
 
@@ -113,6 +117,7 @@ function renderPair() {
   const p = state.pairing;
   if (!p) {
     box.replaceChildren(el('p', { class: 'addr' }, 'Preparing a pairing code…'));
+    if (onPairTab()) requestPairing(); // the last code was used or none exists yet: never wait forever
     return;
   }
   const card = el('div', { class: 'qr-card' }, el('img', { src: p.qr, alt: 'Pairing QR code' }));
@@ -145,8 +150,19 @@ function renderPair() {
 }
 
 let pairingKey = null;
+let pairingAskedAt = 0;
+/** Ask the main process for a fresh QR, at most every 3 s (it answers with a state broadcast). */
+function requestPairing() {
+  if (Date.now() - pairingAskedAt < 3000) return;
+  pairingAskedAt = Date.now();
+  cb.newPairing();
+}
+const onPairTab = () => !$('tab-pair').classList.contains('hidden');
+
 function render() {
   if (!state) return;
+  // The phone we just paired was unpaired again: drop the success screen so a new code can show.
+  if (justPaired && !state.devices.some((d) => d.deviceId === justPaired)) justPaired = null;
   renderHeader();
   renderDevices();
   const key = `${state.pairing?.expiresAt ?? ''}|${justPaired ?? ''}|${state.devices.length}`;
