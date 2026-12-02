@@ -6,6 +6,8 @@
   "type": "module",
   "main": "dist/main.js",
   "productName": "Yoinkboard",
+  "description": "Yoink it on your phone. Use it on your laptop.",
+  "author": "Mir Abbas",
   "scripts": {
     "start": "tsc -b && electron ."
   },

@@ -21,3 +21,7 @@ bench/*.local.jsonl
 # native build output
 apps/phone/modules/*/android/build/
 apps/phone/modules/*/android/.cxx/
+# desktop packaging output (scripts/build-desktop.mjs)
+apps/desktop/bundle/
+apps/desktop/release/
+release-assets/

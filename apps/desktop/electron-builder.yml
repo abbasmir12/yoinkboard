@@ -1,0 +1,40 @@
+# Windows installer for Yoinkboard. Built by scripts/build-desktop.mjs (which bundles the main process first).
+appId: dev.crossboard.desktop          # ADR-015: identifiers keep the codename
+productName: Yoinkboard
+copyright: Copyright (c) 2026 Mir Abbas and Yoinkboard contributors
+artifactName: Yoinkboard-Setup-${version}.${ext}
+directories:
+  output: release
+  buildResources: assets
+electronDist: ../../node_modules/electron/dist   # use the installed Electron, no download
+electronVersion: 45.5.0
+npmRebuild: false
+asar: false                                       # the ML worker loads native onnxruntime and tesseract workers from disk
+extraMetadata:
+  main: bundle/main.mjs
+files:
+  - package.json
+  - bundle/**
+  - renderer/**
+  - src/preload.cjs
+  - assets/**
+  - ml-worker.mjs
+  # Only the ML runtime is needed at run time; everything else is in the bundle.
+  - "!**/node_modules/onnxruntime-node/bin/napi-v*/{darwin,linux}/**"
+  - "!**/node_modules/onnxruntime-web/**"
+  - "!**/node_modules/@ricky0123/**"
+  - "!**/node_modules/**/*.{md,map,ts}"
+  - "!**/node_modules/**/{test,tests,docs,example,examples}/**"
+extraResources:
+  - from: ../../power/yoinkboard/server/yoinkboard-mcp.mjs
+    to: mcp-server/yoinkboard-mcp.mjs
+win:
+  icon: assets/icon.ico
+  target: nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Yoinkboard

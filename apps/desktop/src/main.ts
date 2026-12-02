@@ -409,7 +409,7 @@ async function syncBridge(): Promise<void> {
 
 /** Ready-to-paste MCP entry. Electron runs the server as Node, so the user needs no Node install (Req 1.4). */
 function mcpConfig() {
-  const script = app.isPackaged ? join(process.resourcesPath, 'mcp-server', 'index.js') : join(repoRoot, 'tools', 'mcp-server', 'dist', 'index.js');
+  const script = app.isPackaged ? join(process.resourcesPath, 'mcp-server', 'yoinkboard-mcp.mjs') : join(repoRoot, 'tools', 'mcp-server', 'dist', 'index.js');
   return {
     mcpServers: {
       yoinkboard: {
@@ -456,10 +456,11 @@ app.whenReady().then(async () => {
   helper.start();
   await startHub();
   // AI config: Settings (ADR-016) first; otherwise env vars, then .env (dev: repo root; installed: userData).
-  env = { ...loadEnvFile([process.env.CROSSBOARD_ENV_FILE ?? '', join(repoRoot, '.env'), join(app.getPath('userData'), '.env')].filter(Boolean)), ...process.env };
+  env = { ...loadEnvFile([process.env.CROSSBOARD_ENV_FILE ?? '', app.isPackaged ? '' : join(repoRoot, '.env'), join(app.getPath('userData'), '.env')].filter(Boolean)), ...process.env };
   keyStore = new AiKeyStore(join(app.getPath('userData'), 'ai-key.bin'));
   loadAi();
-  const modelDir = process.env.CROSSBOARD_MODEL_DIR ?? join(repoRoot, '.cache', 'models');
+  // Installed app: models download once into userData on first use. Dev: the repo cache (prefetch-models).
+  const modelDir = process.env.CROSSBOARD_MODEL_DIR ?? (app.isPackaged ? join(app.getPath('userData'), 'models') : join(repoRoot, '.cache', 'models'));
   ml = new MlWorker(join(appRoot, 'ml-worker.mjs'), modelDir);
   ml.start();
   assistant = new Assistant({ appRoot, hub: () => server.hub, ml, ai: () => ai, settings: () => settings, log });
