@@ -23,4 +23,4 @@ Students, remote workers and developers who move snippets, links, screenshots an
 - Out: iOS, cloud relay, accounts, file types other than text and images.
 
 ## Hackathon context
-Kiroween 2026, Frankenstein category. Every Kiro feature we use must exist because this product needs it. Record evidence in `KIRO_USAGE.md`.
+Kiroween 2026, Frankenstein category. Every Kiro feature we use must exist because this product needs it. Record evidence in `docs/KIRO_USAGE.md`.

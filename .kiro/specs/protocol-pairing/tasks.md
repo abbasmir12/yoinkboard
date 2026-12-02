@@ -54,7 +54,7 @@
   - [x]* 10.3 Property P13 (end-to-end, in memory)
   - _Requirements: 2.4–2.6, 4.2, 5.2, 5.5, 5.6, 6.4–6.6_
 
-- [x] 11. Checkpoint: `npm run verify` passes; record test counts and property run counts in DEVLOG.md and KIRO_USAGE.md
+- [x] 11. Checkpoint: `npm run verify` passes; record test counts and property run counts in docs/DEVLOG.md and docs/KIRO_USAGE.md
 
 Tasks marked `*` are property-based test tasks.
 

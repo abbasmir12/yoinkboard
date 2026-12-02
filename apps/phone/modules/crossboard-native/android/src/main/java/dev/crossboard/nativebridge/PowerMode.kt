@@ -8,7 +8,7 @@ import android.content.pm.PackageManager
 import android.provider.Settings
 
 /**
- * Power mode (opt-in, DECISIONS.md ADR-014). Android 10+ never tells a background app that the
+ * Power mode (opt-in, docs/DECISIONS.md ADR-013). Android 10+ never tells a background app that the
  * clipboard changed, but ClipboardService logs "Denying clipboard access to <our package>" every
  * time it skips our registered listener. With READ_LOGS (granted once via adb) we watch for that one
  * line, then start the invisible ClipReaderActivity, which may read the clipboard while focused.

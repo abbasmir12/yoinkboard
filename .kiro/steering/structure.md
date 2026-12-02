@@ -16,6 +16,7 @@ tools/bench/           demo replay + latency budget                             
 evals/injection/       prompt-injection corpus + runner                                   (later)
 power/yoinkboard/      Kiro Power (plugin.json, mcp.json, dev.kiro/, skills/). server/ is a GENERATED bundle: run `node scripts/build-power.mjs`, never edit it
 scripts/               repo scripts (verify, hook helpers)
+docs/                  project docs (STATUS, DEVLOG, KIRO_USAGE, DECISIONS), demo script, README images
 ```
 
 ## Dependency direction
@@ -25,4 +26,4 @@ scripts/               repo scripts (verify, hook helpers)
 Tests live in `packages/<name>/test/*.test.ts`. Property tests use the suffix `.prop.test.ts`.
 
 ## Project docs (update after every completed task)
-`STATUS.md`, `DEVLOG.md`, `KIRO_USAGE.md`, `DECISIONS.md`, `README.md`.
+`docs/STATUS.md`, `docs/DEVLOG.md`, `docs/KIRO_USAGE.md`, `docs/DECISIONS.md`, `README.md`.

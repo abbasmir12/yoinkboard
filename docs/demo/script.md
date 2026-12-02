@@ -114,7 +114,7 @@ Text in *italics* is on-screen action. Text in "quotes" is what you say. Caption
 - "Summarise the page": works with OpenRouter (web search). Don't show it with Ollama.
 - "Can't read the clipboard in the background": true since Android 10. Don't explain power mode in the video.
 - "Thousands of random inputs": CI runs 2000 runs per property.
-- "It actually caught it once": guard-user-data blocked a real read on 2026-11-26 (KIRO_USAGE.md).
+- "It actually caught it once": guard-user-data blocked a real read on 2026-11-26 (docs/KIRO_USAGE.md).
 - "27 attacks… two test gaps": `evals/rogue/findings-*`.
 - "5 specs → 124 tests": current counts. Update the caption if they change.
 - "Local model with Ollama": not yet run against a real Ollama install. Press **Test** once before you say it.

@@ -20,4 +20,4 @@ Clipboard text and screenshots are the user's most private data, and they come f
 - Say in the UI and README exactly what leaves the machine: only items that pass the secret filter, only to the configured AI provider, only when AI is enabled.
 
 ## When in doubt
-Pick the option that sends, stores or logs less, and note the trade-off in DECISIONS.md.
+Pick the option that sends, stores or logs less, and note the trade-off in docs/DECISIONS.md.

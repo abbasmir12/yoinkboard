@@ -7,7 +7,7 @@
       "description": "After each spec task, turns failures caused by wrong assumptions into proposed steering rules for user approval (lessons-proposed.md), never auto-applied.",
       "action": {
         "type": "agent",
-        "prompt": "Review the spec task that just finished. Did anything fail during it (a test, a build, a device run, a wrong API) because of a WRONG ASSUMPTION about a platform, library, or the protocol, as opposed to a simple typo? If not, reply 'No lesson.' and do nothing else. If yes, append ONE entry to .kiro/steering/lessons-proposed.md using the format in that file (failure, wrong assumption, proposed rule, target steering file), and add a matching short entry to DEVLOG.md. Never include clipboard content or secrets. Do NOT edit lessons.md or any other steering file: the user approves lessons manually."
+        "prompt": "Review the spec task that just finished. Did anything fail during it (a test, a build, a device run, a wrong API) because of a WRONG ASSUMPTION about a platform, library, or the protocol, as opposed to a simple typo? If not, reply 'No lesson.' and do nothing else. If yes, append ONE entry to .kiro/steering/lessons-proposed.md using the format in that file (failure, wrong assumption, proposed rule, target steering file), and add a matching short entry to docs/DEVLOG.md. Never include clipboard content or secrets. Do NOT edit lessons.md or any other steering file: the user approves lessons manually."
       }
     }
   ]

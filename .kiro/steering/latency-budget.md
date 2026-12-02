@@ -20,4 +20,4 @@ description: Crossboard latency budget and how to measure it. Use when working o
 - Never put content in timing events, only ids, sizes and durations.
 
 ## When a budget is missed
-Record it in DEVLOG.md with the numbers. Do not silently raise the budget. Changing a budget is a decision for DECISIONS.md.
+Record it in docs/DEVLOG.md with the numbers. Do not silently raise the budget. Changing a budget is a decision for docs/DECISIONS.md.

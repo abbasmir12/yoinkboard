@@ -7,7 +7,7 @@ inclusion: always
 | Area | Choice | Notes |
 |---|---|---|
 | Language | TypeScript (strict), ESM, Node >= 22 | Shared packages compile with `tsc -b` |
-| Crypto | `@noble/curves` (X25519), `@noble/ciphers` (XChaCha20-Poly1305), `@noble/hashes` (SHA-256, HKDF) | Pure JS, same code in Node, Electron and Hermes. Do NOT add libsodium (see DECISIONS.md ADR-006). |
+| Crypto | `@noble/curves` (X25519), `@noble/ciphers` (XChaCha20-Poly1305), `@noble/hashes` (SHA-256, HKDF) | Pure JS, same code in Node, Electron and Hermes. Do NOT add libsodium (see docs/DECISIONS.md ADR-006). |
 | Schemas | `zod` | Every message crossing a trust boundary is parsed with zod before use |
 | Tests | `vitest` + `fast-check` | Property-based tests are mandatory for protocol, crypto, chunking, device numbering |
 | Desktop | Electron + TypeScript, `ws`, `globalShortcut`, `clipboard`, `bonjour-service` | Tray app |
@@ -22,5 +22,5 @@ inclusion: always
 ## Conventions
 - Do not trust remembered APIs for Expo, Electron, noble or OpenRouter. Check the current docs; versions here are newer than most training data.
 - Prefer pure functions in `packages/*` and keep IO (sockets, clipboard, filesystem) in the apps. The hub logic must run headless so fake phones and the MCP server can use it.
-- New dependency? Say why in the commit message, and in DECISIONS.md if it is architectural.
+- New dependency? Say why in the commit message, and in docs/DECISIONS.md if it is architectural.
 - Small commits with meaningful messages. Never commit `.crossboard/` data or `.env`.
