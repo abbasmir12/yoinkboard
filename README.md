@@ -174,13 +174,13 @@ Parts that were never meant to fit together, stitched into one creature that wor
     <td width="33%" valign="top">
       <h3>3 &nbsp;Your phone</h3>
       Android 10+ on the same Wi-Fi.<br /><br />
-      Install the app from the latest release, scan the QR on the <b>Pair</b> tab, take a screenshot.
+      Install the app from the <a href="https://github.com/abbasmir12/yoinkboard/releases/latest">latest release</a>, scan the QR on the <b>Pair</b> tab, take a screenshot.
     </td>
   </tr>
 </table>
 
 ```bash
-git clone https://github.com/<you>/yoinkboard
+git clone https://github.com/abbasmir12/yoinkboard
 cd yoinkboard
 npm ci
 node scripts/prefetch-models.mjs   # local Whisper + Tesseract, once
