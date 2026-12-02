@@ -159,73 +159,124 @@ Parts that were never meant to fit together, stitched into one creature that wor
 
 ## Get started
 
-You need Windows 10 or 11, Node.js 22+, and an Android 10+ phone on the same Wi-Fi.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>1 &nbsp;Laptop</h3>
+      Windows 10 or 11 and Node.js 22+.<br /><br />
+      Install, fetch the local speech and OCR models once, and start the tray app.
+    </td>
+    <td width="33%" valign="top">
+      <h3>2 &nbsp;Your AI</h3>
+      Settings → AI provider.<br /><br />
+      Pick OpenRouter, Ollama or any OpenAI-compatible API, press <b>Test</b>, then <b>Save</b>.
+    </td>
+    <td width="33%" valign="top">
+      <h3>3 &nbsp;Your phone</h3>
+      Android 10+ on the same Wi-Fi.<br /><br />
+      Install the app from the latest release, scan the QR on the <b>Pair</b> tab, take a screenshot.
+    </td>
+  </tr>
+</table>
 
 ```bash
 git clone https://github.com/<you>/yoinkboard
 cd yoinkboard
 npm ci
-node scripts/prefetch-models.mjs
+node scripts/prefetch-models.mjs   # local Whisper + Tesseract, once
 npm run desktop
 ```
 
-**Then:** pick your AI in Settings, install the phone app from the latest release, scan the QR on the Pair tab, and take a screenshot.
-
-<details>
-<summary><b>No Android phone? Use a fake one</b></summary>
 <br />
 
-The fake phone speaks the real protocol from your terminal.
+## No Android phone? Bring a fake one
+
+Yoinkboard ships with a phone that lives in your terminal. It speaks the exact same encrypted protocol as the real app, so you can pair, send and watch the hub react without touching a device.
 
 ```bash
-npm run hub
-npm run fake-phone -- pair "<crossboard://pair?...>"
+npm run hub                                            # starts a hub and prints a pairing QR + link
+npm run fake-phone -- pair "<crossboard://pair?...>"   # pair using that link
 npm run fake-phone -- send-text "hello from a fake phone"
+npm run fake-phone -- send-file ./docs/images/logo.png
 ```
-</details>
 
-<details>
-<summary><b>Let Kiro read your phone</b></summary>
+The same fake phone powers the attack arena: the `rogue-device` agent uses it to throw malformed handshakes, replays and forged chunks at a throwaway hub.
+
 <br />
 
-1. In Yoinkboard, turn on Settings → Let coding agents read items (MCP).
-2. In Kiro, open Powers → Add Custom Power → Import power from a folder, and choose `power/yoinkboard`.
-3. Screenshot something on your phone and ask Kiro about it.
-</details>
+## Let Kiro read your phone
 
-<details>
-<summary><b>Build the phone app yourself</b></summary>
+The most fun part. Screenshot an error on your phone, and Kiro fixes it.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <b>Turn on the bridge</b><br />
+      <sub>In Yoinkboard: Settings → <i>Let coding agents read items (MCP)</i>. It only listens on this laptop.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <b>Install the Power</b><br />
+      <sub>In Kiro: Powers → Add Custom Power → Import from a folder → <code>power/yoinkboard</code>, or from this repo's URL.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <b>Ask</b><br />
+      <sub>"Fix the error I'm about to screenshot on my phone." Kiro waits, you snap it, Kiro gets to work.</sub>
+    </td>
+  </tr>
+</table>
+
+Kiro asks before every read, secrets are filtered first, and the laptop shows a notice each time ("Kiro read a screenshot from phone 1").
+
 <br />
 
-See [apps/phone/AGENTS.md](apps/phone/AGENTS.md). You need the Android SDK with NDK 27 and CMake 3.31.
-</details>
+## Build the phone app yourself
 
-<details>
-<summary><b>Run the tests</b></summary>
+The Android app is an Expo project with a native Kotlin module for the parts JavaScript can't do: a foreground service that watches for screenshots, a Quick Settings tile, a share target, and power mode for automatic copied text.
+
+You need the Android SDK with **NDK 27** and **CMake 3.31**. On Windows, turn on long paths too. The full walkthrough is in [apps/phone/AGENTS.md](apps/phone/AGENTS.md).
+
 <br />
+
+## Run the tests
 
 ```bash
 npm run verify
 ```
-</details>
 
-<details>
-<summary><b>What's in the repo</b></summary>
+One command runs everything the hooks and CI run: an encoding check, the TypeScript build, all 124 tests (most of them property-based), and a check that the Kiro Power bundle is up to date.
+
 <br />
 
-| Folder | |
-|---|---|
-| `apps/phone` | Android app and its native Kotlin module |
-| `apps/desktop` | Laptop tray app: hub, hotkeys, assistant, agent bridge |
-| `packages/protocol` | Wire format, handshake, encryption |
-| `packages/hub` | Phone numbers, items, paste targets |
-| `packages/ai` | Secret filter, decision model, providers, links |
-| `tools/fake-phone` | A phone in your terminal, and the attack arena |
-| `tools/mcp-server` | MCP server for Kiro and other agents |
-| `power/yoinkboard` | The Kiro Power |
-| `.kiro` | Specs, steering, hooks and the custom agent |
-| `docs` | [Kiro usage](docs/KIRO_USAGE.md), [dev log](docs/DEVLOG.md), [decisions](docs/DECISIONS.md), [status](docs/STATUS.md) |
-</details>
+## What's in the repo
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Apps</b><br />
+      <code>apps/phone</code> &nbsp;<sub>Android app + native Kotlin module</sub><br />
+      <code>apps/desktop</code> &nbsp;<sub>tray app, hotkeys, assistant, agent bridge</sub>
+    </td>
+    <td width="50%" valign="top">
+      <b>Core</b><br />
+      <code>packages/protocol</code> &nbsp;<sub>handshake, encryption, chunking</sub><br />
+      <code>packages/hub</code> &nbsp;<sub>phone numbers, items, paste targets</sub><br />
+      <code>packages/ai</code> &nbsp;<sub>secret filter, decisions, providers, links</sub>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <b>Tools</b><br />
+      <code>tools/fake-phone</code> &nbsp;<sub>a phone in your terminal + attack arena</sub><br />
+      <code>tools/mcp-server</code> &nbsp;<sub>MCP server for Kiro and other agents</sub><br />
+      <code>power/yoinkboard</code> &nbsp;<sub>the Kiro Power</sub>
+    </td>
+    <td valign="top">
+      <b>Kiro and docs</b><br />
+      <code>.kiro</code> &nbsp;<sub>specs, steering, hooks, custom agent</sub><br />
+      <code>docs</code> &nbsp;<sub><a href="docs/KIRO_USAGE.md">Kiro usage</a> · <a href="docs/DEVLOG.md">dev log</a> · <a href="docs/DECISIONS.md">decisions</a> · <a href="docs/STATUS.md">status</a></sub>
+    </td>
+  </tr>
+</table>
 
 <br />
 
