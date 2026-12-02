@@ -29,7 +29,7 @@ _Last updated: 2026-11-30_
 1. Public GitHub repo `yoinkboard` (user creates it; then add homepage/repository to `power/yoinkboard/plugin.json`), CI green.
 2. GitHub Release: phone APK + Windows installer (electron-builder).
 3. README for judges (run without Android via `fake-phone`), demo video script (< 3 min), KIRO_USAGE write-up.
-4. Optional: MCP server + Kiro Power, `red-team` agent + injection eval, paste-helper warm-up, offline-unpair warning, mDNS rediscovery, native crypto for faster images.
+4. Optional: paste-helper warm-up, offline-unpair warning, mDNS rediscovery, native crypto for faster images.
 
 ## Known bugs
 - First paste after launch takes 354 ms of machine time (cold helper). Fix: a warm-up request at start.

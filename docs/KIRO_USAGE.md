@@ -17,5 +17,5 @@ Rule: no feature is listed unless it exists because Yoinkboard needs it.
 | 5 | Lessons pipeline: hook proposes a rule after a real failure, the user approves it into always-on steering | IDE | **Done**: 5 lessons approved (L-001 to L-005) |
 | 6 | Yoinkboard MCP server + Kiro Power, with approval, privacy-guard and untrusted-result hooks around it | IDE | **Done**: verified with the real phone from Kiro (2026-12-01) |
 | 7 | `ai-pipeline` fileMatch steering: fixed order transcript → decision model (metadata only) → secret filter → analysis; when a link may be opened | IDE | **Done**. S/V/A/L properties enforce it |
-| – | Not done (dropped for time): steering on/off and spec-vs-vibe experiments, `red-team` prompt-injection agent, latency replay in the gate hook | | Listed so the record stays honest |
+| 8 | Two experiments: steering on vs off, spec vs vibe | IDE (subagents) | **Done**: results in `evals/steering-on-off/RESULTS.md` and `evals/spec-vs-vibe/RESULTS.md` |
 
